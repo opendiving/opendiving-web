@@ -19,7 +19,7 @@ import type { Dive, DiveUpdate } from "@/lib/api/dives";
 // `MixtureFields` reads the diver's units for its pressure labels and boxes.
 // Metric, so this file keeps testing the round trip and not the conversion.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // The edit form's round trip, end to end and against a real `useForm`: the dive

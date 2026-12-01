@@ -168,14 +168,14 @@ const page1 = <T,>(data: T[]) => ({
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
-    user: { uuid: "user-1", name: "Ada", units: "metric" },
+    user: { uuid: "user-1", name: "Ada" },
     isAuthenticated: true,
     isLoading: false,
   }),
 }));
 vi.mock("@/hooks/useAuthGuard", () => ({
   useAuthGuard: () => ({
-    user: { uuid: "user-1", units: "metric" },
+    user: { uuid: "user-1" },
     isAuthenticated: true,
     isLoading: false,
   }),

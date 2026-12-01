@@ -1,13 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { UnitPreferenceOverrides, UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 import { useUnits } from "./useUnits";
 
 const auth = vi.hoisted(() => {
   const state: {
-    user:
-      | { units: UnitSystem; unit_preferences?: UnitPreferenceOverrides }
-      | undefined;
+    user: { unit_preferences: Partial<UnitPreferences> } | undefined;
   } = { user: undefined };
   return state;
 });
@@ -28,8 +26,8 @@ describe("useUnits", () => {
     expect(result.current.toDisplayUnits(6, "weight")).toBe(6);
   });
 
-  it("applies a legacy account's preset to every dimension", () => {
-    auth.user = { units: "imperial" };
+  it("applies an account imperial throughout to every dimension", () => {
+    auth.user = { unit_preferences: unitPreset("imperial") };
     const { result } = renderHook(() => useUnits());
 
     expect(result.current.formatDepth(30.48)).toBe("100 ft");
@@ -40,8 +38,11 @@ describe("useUnits", () => {
 
   it("uses each family's preference for derived measurements too", () => {
     auth.user = {
-      units: "metric",
-      unit_preferences: { depth: "imperial", pressure: "imperial" },
+      unit_preferences: {
+        ...unitPreset("metric"),
+        depth: "imperial",
+        pressure: "imperial",
+      },
     };
     const { result } = renderHook(() => useUnits());
 
@@ -58,11 +59,13 @@ describe("useUnits", () => {
   });
 
   it("updates bound formatters when account preferences change", () => {
-    auth.user = { units: "metric" };
+    auth.user = { unit_preferences: unitPreset("metric") };
     const { result, rerender } = renderHook(() => useUnits());
     expect(result.current.formatDepth(30.48)).toBe("30.48 m");
 
-    auth.user = { units: "metric", unit_preferences: { depth: "imperial" } };
+    auth.user = {
+      unit_preferences: { ...unitPreset("metric"), depth: "imperial" },
+    };
     rerender();
     expect(result.current.formatDepth(30.48)).toBe("100 ft");
     expect(result.current.unitLabel("depth")).toBe("ft");

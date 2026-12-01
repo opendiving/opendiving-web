@@ -24,7 +24,7 @@ const stable = vi.hoisted(() => ({
     isAuthenticated: true,
     isLoading: false,
   },
-  auth: { user: { uuid: "user-1", name: "Sam Reef", units: "metric" } },
+  auth: { user: { uuid: "user-1", name: "Sam Reef" } },
 }));
 
 vi.mock("@/hooks/useAuthGuard", () => ({

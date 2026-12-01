@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { GearItemHero } from "./gear-item-hero";
 import type { GearItem } from "@/lib/api/gear";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 afterEach(() => {

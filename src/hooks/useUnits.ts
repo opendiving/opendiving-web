@@ -8,10 +8,9 @@ import { formatDistance } from "@/lib/geo-distance";
 /** Account units and formatters that follow the diver's measurement preferences. */
 export function useUnits() {
   const { user } = useAuth();
-  const system = user?.units ?? "metric";
-  const overrides = user?.unit_preferences;
+  const stored = user?.unit_preferences;
   return useMemo(() => {
-    const preferences = units.resolveUnitPreferences(system, overrides);
+    const preferences = units.resolveUnitPreferences(stored);
     return {
       preferences,
       formatDistance: (meters: number) => formatDistance(meters, preferences),
@@ -55,5 +54,5 @@ export function useUnits() {
       formatWindSpeed: (metersPerSecond: number) =>
         units.formatWindSpeed(metersPerSecond),
     };
-  }, [system, overrides]);
+  }, [stored]);
 }

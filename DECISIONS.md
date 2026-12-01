@@ -3281,8 +3281,8 @@ Tests assert the message string; `dive.render.test.tsx` has a second harness ren
 
 ## Units convert at the edges: metric state, one formatter module
 
-Everything stored or sent is metric. The `units` preference changes display and entry only, in
-`lib/units.ts` (`formatDepth`, `unitWord`) and `UnitNumberInput`. `useUnits` reads `useAuth`,
+Everything stored or sent is metric. The account's `unit_preferences` change display and entry only,
+in `lib/units.ts` (`formatDepth`, `unitWord`) and `UnitNumberInput`. `useUnits` reads `useAuth`,
 defaulting to metric; render tests mock `@/contexts/AuthContext`.
 
 `UnitNumberInput` renders feet and commits metres, so form state, `lib/dive-mixtures.ts`
@@ -4215,7 +4215,7 @@ override is load-bearing"); if that override goes, this step returns to advisory
 ## Entry units are a per-device override; the account preference stays the display authority
 
 A per-dimension unit toggle on the dive form's number boxes changes only what a box displays and
-parses; the account's `units` preference renders everything saved.
+parses; the account's `unit_preferences` render everything saved.
 
 The record is `override ?? account` in `localStorage` (`entry-units.ts`, keys from
 `ENTRY_DIMENSIONS`): setting a dimension to the account's system removes its key, so absence means

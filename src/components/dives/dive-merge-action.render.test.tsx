@@ -19,7 +19,7 @@ const auth = vi.hoisted(() => ({
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric", ...auth } }),
+  useAuth: () => ({ user: { uuid: "user-1", ...auth } }),
 }));
 
 vi.mock("@/components/ui/use-toast", () => ({

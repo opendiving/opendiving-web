@@ -35,7 +35,7 @@ vi.mock("@/hooks/useAuthGuard", () => ({
 
 // The hero's depth figure reads the diver's units.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 vi.mock("next/navigation", () => ({

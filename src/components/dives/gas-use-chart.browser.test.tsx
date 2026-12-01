@@ -18,7 +18,7 @@ import { centreOf, fingerDown, fingerMove, tap } from "@/test/touch";
 import "@/app/globals.css";
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 function point(startTime: string, index: number): DiveGasUsePoint {

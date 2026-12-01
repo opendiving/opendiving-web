@@ -20,7 +20,7 @@ vi.mock("@/lib/api/tags", async (importOriginal) => ({
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 const { diveSitesAPI } = await import("@/lib/api/dive-sites");

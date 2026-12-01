@@ -26,7 +26,13 @@ const SUMMARY: SharedCheckIn = {
   diver: {
     name: "Sam Reef",
     portrait_sha256: "portrait1",
-    units: "imperial",
+    unit_preferences: {
+      depth: "imperial",
+      pressure: "metric",
+      volume: "metric",
+      weight: "metric",
+      temperature: "metric",
+    },
     email: "desk@example.org",
     date_of_birth: "1988-04-02",
     phone: "+44 7700 900000",

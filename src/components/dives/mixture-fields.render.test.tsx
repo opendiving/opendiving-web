@@ -5,7 +5,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { MixtureFields, useMixtureFieldArray } from "./mixture-fields";
 import type { DiveFormValues } from "./dive-form-fields";
 import type { DiveFormFieldKey } from "@/lib/dive-form-fields";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 import {
   parseEntryUnits,
   readStoredEntryUnits,
@@ -21,7 +21,9 @@ import { gearAPI, type GearItemInfo } from "@/lib/api/gear";
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 afterEach(() => {

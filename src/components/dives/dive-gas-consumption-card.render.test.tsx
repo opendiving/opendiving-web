@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { DiveGasConsumptionCard } from "./dive-gas-consumption-card";
 import type { Dive, DiveMixture, DiveTankGasUse } from "@/lib/api/dives";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 import { dive as baseDive } from "@/test/dive-fixtures";
 
 // These renders read the diver's units, so they need an auth context. Held in a
@@ -12,7 +12,9 @@ import { dive as baseDive } from "@/test/dive-fixtures";
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 afterEach(() => {

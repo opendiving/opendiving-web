@@ -18,7 +18,7 @@ vi.mock("@/hooks/useAuthGuard", () => ({
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 vi.mock("@/components/ui/use-toast", () => {

@@ -13,6 +13,7 @@ import type {
   CheckinDetailsUpdate,
 } from "@/lib/api/checkin-details";
 import { ownCheckInDiver } from "@/lib/checkin";
+import { unitPreset } from "@/lib/units";
 import { CheckinDetailsProvider } from "@/contexts/CheckinDetailsContext";
 import type { Certification } from "@/lib/api/certifications";
 import type { UserDiveStats } from "@/lib/api/dive-stats";
@@ -31,7 +32,13 @@ const auth = vi.hoisted(() => ({
     name: "Sam Reef",
     username: "sam",
     email: "sam@example.com",
-    units: "metric",
+    unit_preferences: {
+      depth: "metric",
+      pressure: "metric",
+      volume: "metric",
+      weight: "metric",
+      temperature: "metric",
+    },
     dive_form_hidden_fields: [],
     dive_form_preset_uuid: null,
   } as User,
@@ -125,7 +132,7 @@ const render = (ui: React.ReactElement) =>
 // render time so a test that changes the diver first draws the change.
 const session = () => ({
   diver: ownCheckInDiver(auth.user, details),
-  units: auth.user.units,
+  units: auth.user.unit_preferences,
 });
 
 const loaded = (over: Partial<FrameProps> = {}) => (
@@ -148,7 +155,13 @@ const COMPLETE: CheckinDetails = {
 
 beforeEach(() => {
   Object.assign(auth.user, {
-    units: "metric",
+    unit_preferences: {
+      depth: "metric",
+      pressure: "metric",
+      volume: "metric",
+      weight: "metric",
+      temperature: "metric",
+    },
     avatar_sha256: null,
     portrait_sha256: null,
   });
@@ -446,7 +459,7 @@ describe("what the summary prints", () => {
     render(loaded());
     expect(screen.getByText("39.6 m")).toBeInTheDocument();
 
-    auth.user.units = "imperial";
+    auth.user.unit_preferences = unitPreset("imperial");
     render(loaded());
     expect(screen.getByText("130 ft")).toBeInTheDocument();
   });
@@ -1311,7 +1324,7 @@ describe("on a link's page", () => {
         name: auth.user.name,
         portrait_sha256: auth.user.portrait_sha256,
       }}
-      units={auth.user.units}
+      units={auth.user.unit_preferences}
       certifications={sharedCards()}
       contactNames={{ "cert-1": "Blue Ocean" }}
       isLoading={false}

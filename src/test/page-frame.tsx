@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import type { ComponentType, ReactNode } from "react";
 import { vi } from "vitest";
+import { unitPreset } from "@/lib/units";
 
 /**
  * The fixtures a page-frame test needs: a signed-in diver, a router that answers, and an
@@ -22,7 +23,7 @@ export const frameMocks = {
       uuid: "user-1",
       name: "Sam",
       email: "sam@example.com",
-      units: "metric",
+      unit_preferences: unitPreset("metric"),
       is_superuser: true,
     },
     isAuthenticated: true,

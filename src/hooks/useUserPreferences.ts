@@ -7,6 +7,7 @@ import { authAPI, type UpdateProfileData } from "@/lib/api/auth";
 import { getApiErrorMessage } from "@/lib/api/error";
 import {
   getUnitPreset,
+  unitPreset,
   type UnitPreferenceDimension,
   type UnitSystem,
 } from "@/lib/units";
@@ -41,8 +42,9 @@ export function useUserPreferences() {
     isSaving,
     error,
     setUnitPreset: (system: UnitSystem) =>
-      save({ units: system, unit_preferences: {} }),
+      save({ unit_preferences: unitPreset(system) }),
+    // The API merges the families it is sent, so one family's change sends that family alone.
     setUnit: (dimension: UnitPreferenceDimension, system: UnitSystem) =>
-      save({ unit_preferences: { ...preferences, [dimension]: system } }),
+      save({ unit_preferences: { [dimension]: system } }),
   };
 }

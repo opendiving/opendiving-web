@@ -6,7 +6,7 @@ import { dive } from "@/test/dive-fixtures";
 
 // These renders read the diver's units, so they need an auth context.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // A sighting as the detail read carries one: the species' summary, and nothing

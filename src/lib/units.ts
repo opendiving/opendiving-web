@@ -26,7 +26,6 @@ export type UnitPreferenceDimension =
   (typeof UNIT_PREFERENCE_DIMENSIONS)[number];
 export type UnitPreferences = Record<UnitPreferenceDimension, UnitSystem>;
 export type UnitSelection = UnitSystem | UnitPreferences;
-export type UnitPreferenceOverrides = Partial<UnitPreferences>;
 
 /** Complete settings for either quick preset. */
 export function unitPreset(system: UnitSystem): UnitPreferences {
@@ -39,14 +38,13 @@ export function unitPreset(system: UnitSystem): UnitPreferences {
   };
 }
 
-/** Resolve persisted preferences, ignoring future or unrecognized stored values. */
+/** Resolve stored preferences: a family missing, or holding a value this build doesn't know, reads as metric. */
 export function resolveUnitPreferences(
-  system: UnitSystem,
-  overrides: UnitPreferenceOverrides = {},
+  stored: Partial<Record<UnitPreferenceDimension, string>> = {},
 ): UnitPreferences {
-  const preferences = unitPreset(system);
+  const preferences = unitPreset("metric");
   for (const key of UNIT_PREFERENCE_DIMENSIONS) {
-    const value = overrides[key];
+    const value = stored[key];
     if (value === "metric" || value === "imperial") preferences[key] = value;
   }
   return preferences;

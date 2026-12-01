@@ -5,7 +5,7 @@ import type { AdminDiveSiteProposal } from "@/lib/api/admin";
 import type { DiveSiteSharedMembers } from "@/lib/api/dive-sites";
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "admin-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "admin-1" } }),
 }));
 vi.mock("@/components/map/proposal-map-lazy", () => ({
   ProposalMap: () => null,

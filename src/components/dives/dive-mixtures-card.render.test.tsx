@@ -7,7 +7,7 @@ import { dive as baseDive } from "@/test/dive-fixtures";
 // This render reads the diver's units, so it needs an auth context. Metric, which
 // is every existing account's default.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // `diveModWarning` itself is unit-tested in `lib/dive-mixtures.test.ts`. What only a

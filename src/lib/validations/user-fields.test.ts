@@ -7,6 +7,7 @@ import {
   type UserFieldValues,
 } from "./user-fields";
 import type { User } from "@/lib/api/auth";
+import { unitPreset } from "@/lib/units";
 
 const values = (over: Partial<UserFieldValues> = {}): UserFieldValues => ({
   name: "Jane Doe",
@@ -56,7 +57,7 @@ describe("userFieldsFromUser", () => {
       name: "Jane Doe",
       username: "janedoe",
       email: "jane@example.com",
-      units: "metric",
+      unit_preferences: unitPreset("metric"),
       dive_form_hidden_fields: [],
       dive_form_preset_uuid: null,
     } as User;

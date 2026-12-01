@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "@/lib/api-base";
 import type { CheckInDiver, DivingFiguresWire } from "@/lib/checkin";
-import type { UnitSystem } from "@/lib/units";
+import type { UnitPreferences } from "@/lib/units";
 import { apiClient, type MessageResponse } from "./client";
 import { getApiErrorStatus } from "./error";
 
@@ -15,9 +15,9 @@ export interface CheckinLinkLive {
   expires_at: string;
 }
 
-/** What a link shows about the diver, and the system its depth prints in. */
+/** What a link shows about the diver, and the systems its figures print in. */
 export interface SharedCheckInDiver extends CheckInDiver {
-  units: UnitSystem;
+  unit_preferences: UnitPreferences;
 }
 
 /**

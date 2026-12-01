@@ -13,7 +13,7 @@ vi.mock("@/lib/api/dive-sites", async (importOriginal) => ({
   diveSitesAPI: { getCommonsMatches: vi.fn(), proposeDiveSite: vi.fn() },
 }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // The real map is the browser lane's (`proposal-map.browser.test.tsx`).

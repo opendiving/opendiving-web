@@ -3,10 +3,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { SiteHistoryCard } from "./site-history-card";
 import type { AdminDiveSiteHistoryEntry } from "@/lib/api/admin";
 import type { DiveSiteHistoryEntry } from "@/lib/api/dive-sites";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 
 const auth = vi.hoisted(() => ({
-  units: "metric" as "metric" | "imperial",
-  unit_preferences: {} as { depth?: "metric" | "imperial" },
+  unit_preferences: {} as Partial<UnitPreferences>,
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -68,7 +68,6 @@ const entries = async () =>
   [...(await card()).querySelector("ul")!.children] as HTMLElement[];
 
 beforeEach(() => {
-  auth.units = "metric";
   auth.unit_preferences = {};
   getHistory.mockReset();
   getAdminHistory.mockReset();
@@ -90,11 +89,13 @@ describe("SiteHistoryCard", () => {
     expect(getAdminHistory).not.toHaveBeenCalled();
   });
 
-  it.each(["preset", "depth override"])(
+  it.each(["every family", "the depth family alone"])(
     "shows each member's old and new value in the diver's units (%s)",
     async (source) => {
-      if (source === "preset") auth.units = "imperial";
-      else auth.unit_preferences = { depth: "imperial" };
+      auth.unit_preferences =
+        source === "every family"
+          ? unitPreset("imperial")
+          : { depth: "imperial" };
       answer([
         entry({
           details: [

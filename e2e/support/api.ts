@@ -28,7 +28,13 @@ export const USER: User = {
   username: "testdiver",
   email: "diver@example.com",
   avatar_sha256: null,
-  units: "metric",
+  unit_preferences: {
+    depth: "metric",
+    pressure: "metric",
+    volume: "metric",
+    weight: "metric",
+    temperature: "metric",
+  },
   dive_form_hidden_fields: [],
   dive_form_preset_uuid: null,
 };

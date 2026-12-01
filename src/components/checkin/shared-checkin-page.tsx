@@ -8,6 +8,7 @@ import {
   type SharedCheckIn,
 } from "@/lib/api/checkin-links";
 import { divingFiguresFromWire } from "@/lib/checkin";
+import { resolveUnitPreferences } from "@/lib/units";
 import { CheckInPageFrame } from "@/components/checkin/checkin-page-frame";
 import { Button } from "@/components/ui/button";
 import { PageSpinner } from "@/components/ui/page-spinner";
@@ -93,7 +94,7 @@ export function SharedCheckInPage({ token }: { token: string }) {
   return (
     <CheckInPageFrame
       diver={summary.diver}
-      units={summary.diver.units}
+      units={resolveUnitPreferences(summary.diver.unit_preferences)}
       certifications={summary.certifications}
       contactNames={contactNames}
       instructorNames={instructorNames}

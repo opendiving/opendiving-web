@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { PlaceSearch } from "./place-search";
 import type { GeocodeResult } from "@/lib/api/geocoding";
 import type { DiveSiteLookupItem } from "@/lib/api/dive-sites";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 
 // The real constants - the debounce and the query bounds the field hands the
 // combobox - with only the transport replaced.
@@ -21,7 +21,9 @@ vi.mock("@/lib/api/dive-sites", async (importOriginal) => ({
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 const { geocodingAPI } = await import("@/lib/api/geocoding");

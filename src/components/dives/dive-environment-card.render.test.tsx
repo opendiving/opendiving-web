@@ -3,12 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { DiveEnvironmentCard } from "./dive-environment-card";
 import type { Dive } from "@/lib/api/dives";
 import { dive, diveConditions } from "@/test/dive-fixtures";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 afterEach(() => {

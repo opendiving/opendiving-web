@@ -21,7 +21,7 @@ vi.mock("@/lib/api/trips", async (importOriginal) => ({
 }));
 vi.mock("@/hooks/useTags", () => ({ useTags: () => ({ tags: [] }) }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 const finder = vi.hoisted(() => ({

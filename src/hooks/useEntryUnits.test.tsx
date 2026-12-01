@@ -2,21 +2,19 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useEntryUnits } from "./useEntryUnits";
 import { ENTRY_UNITS_KEY } from "@/lib/entry-units";
-import type { UnitSystem, UnitPreferenceOverrides } from "@/lib/units";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 import { memoryStorage, useStorage } from "@/test/memory-storage";
 
 // The account preference this hook falls back to, in a box the tests can move -
 // `vi.mock`'s factory is hoisted above the file and cannot see an ordinary `let`.
 const auth = vi.hoisted(() => ({
-  units: "metric" as UnitSystem,
-  unit_preferences: {} as UnitPreferenceOverrides,
+  unit_preferences: {} as Partial<UnitPreferences>,
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     user: {
       uuid: "user-1",
-      units: auth.units,
       unit_preferences: auth.unit_preferences,
     },
   }),
@@ -28,7 +26,6 @@ vi.mock("@/contexts/AuthContext", () => ({
 let storage: Storage;
 
 beforeEach(() => {
-  auth.units = "metric";
   auth.unit_preferences = {};
   storage = memoryStorage();
   useStorage(storage);
@@ -49,7 +46,7 @@ describe("useEntryUnits", () => {
   });
 
   it("follows an imperial account with nothing stored", () => {
-    auth.units = "imperial";
+    auth.unit_preferences = unitPreset("imperial");
     const { result } = renderHook(() => useEntryUnits());
 
     expect(result.current.entryUnits("pressure")).toBe("imperial");
@@ -148,7 +145,7 @@ describe("useEntryUnits", () => {
     const { result, rerender } = renderHook(() => useEntryUnits());
     act(() => result.current.toggleEntryUnits("pressure"));
 
-    auth.units = "imperial";
+    auth.unit_preferences = unitPreset("imperial");
     rerender();
 
     expect(result.current.entryUnits("depth")).toBe("imperial");

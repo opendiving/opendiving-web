@@ -2,13 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { UnitsCard } from "./units-card";
-import type { UnitSystem, UnitPreferenceOverrides } from "@/lib/units";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 
 const auth = vi.hoisted(() => ({
   user: {
     uuid: "user-1",
-    units: "metric" as UnitSystem,
-    unit_preferences: {} as UnitPreferenceOverrides,
+    unit_preferences: {} as UnitPreferences,
   },
   refreshUser: vi.fn(),
 }));
@@ -18,8 +17,7 @@ const { authAPI } = await import("@/lib/api/auth");
 const updateProfile = vi.mocked(authAPI.updateProfile);
 
 beforeEach(() => {
-  auth.user.units = "metric";
-  auth.user.unit_preferences = {};
+  auth.user.unit_preferences = unitPreset("metric");
   auth.refreshUser.mockReset().mockResolvedValue(undefined);
   updateProfile.mockReset().mockResolvedValue({ message: "ok" });
 });
@@ -30,8 +28,8 @@ const familyButton = (family: string, label: string) =>
   });
 
 describe("UnitsCard", () => {
-  it("shows the account preset and all five families", () => {
-    auth.user.units = "imperial";
+  it("shows a quick choice and all five families", () => {
+    auth.user.unit_preferences = unitPreset("imperial");
     render(<UnitsCard />);
     expect(screen.getByRole("button", { name: /Imperial/ })).toHaveAttribute(
       "aria-pressed",
@@ -51,32 +49,31 @@ describe("UnitsCard", () => {
     }
   });
 
-  it("saves a preset and clears custom overrides", async () => {
-    auth.user.unit_preferences = { pressure: "imperial" };
+  it("sends all five families for a quick choice", async () => {
+    auth.user.unit_preferences = {
+      ...unitPreset("metric"),
+      pressure: "imperial",
+    };
     render(<UnitsCard />);
     expect(screen.getByText("Custom")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Imperial/ }));
     await waitFor(() =>
       expect(updateProfile).toHaveBeenCalledWith({
-        units: "imperial",
-        unit_preferences: {},
+        unit_preferences: unitPreset("imperial"),
       }),
     );
     expect(auth.refreshUser).toHaveBeenCalled();
   });
 
-  it("changes pressure while preserving other families", async () => {
-    auth.user.unit_preferences = { depth: "imperial", temperature: "metric" };
+  it("sends the changed family alone", async () => {
+    auth.user.unit_preferences = {
+      ...unitPreset("metric"),
+      depth: "imperial",
+    };
     render(<UnitsCard />);
     await userEvent.click(familyButton("Pressure", "PSI"));
     expect(updateProfile).toHaveBeenCalledWith({
-      unit_preferences: {
-        depth: "imperial",
-        pressure: "imperial",
-        volume: "metric",
-        weight: "metric",
-        temperature: "metric",
-      },
+      unit_preferences: { pressure: "imperial" },
     });
     await waitFor(() => expect(auth.refreshUser).toHaveBeenCalled());
   });

@@ -52,7 +52,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/hooks/useAuthGuard", () => ({
   useAuthGuard: () => ({
-    user: { name: "Alex", units: "metric" },
+    user: { name: "Alex" },
     isAuthenticated: true,
     isLoading: false,
   }),
@@ -60,7 +60,7 @@ vi.mock("@/hooks/useAuthGuard", () => ({
 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
-    user: { name: "Alex", units: "metric" },
+    user: { name: "Alex" },
     refreshUser: mocks.refreshUser,
   }),
 }));

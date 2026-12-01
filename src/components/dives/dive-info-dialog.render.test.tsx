@@ -5,7 +5,7 @@ import { DiveInfoDialog } from "./dive-info-dialog";
 import { dive } from "@/test/dive-fixtures";
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 describe("DiveInfoDialog", () => {

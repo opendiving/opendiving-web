@@ -12,7 +12,7 @@ import { reveal } from "@/test/intersection";
 // their titles, and offers Delete only where its list can run one.
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 const at = vi.hoisted(() => ({ pathname: "/trips/trip-1" }));

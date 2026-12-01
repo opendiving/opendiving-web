@@ -425,7 +425,7 @@ describe("formatWindSpeed", () => {
 });
 
 describe("independent account preferences", () => {
-  const mixed = resolveUnitPreferences("metric", {
+  const mixed = resolveUnitPreferences({
     depth: "imperial",
     pressure: "imperial",
     volume: "imperial",
@@ -451,8 +451,14 @@ describe("independent account preferences", () => {
     expect(getUnitPreset(mixed)).toBe("custom");
   });
 
-  it("preserves the legacy preset for an account without overrides", () => {
-    expect(resolveUnitPreferences("imperial")).toEqual(unitPreset("imperial"));
-    expect(resolveUnitPreferences("metric")).toEqual(unitPreset("metric"));
+  it("reads a family that is missing or holds an unknown value as metric", () => {
+    expect(resolveUnitPreferences()).toEqual(unitPreset("metric"));
+    expect(
+      resolveUnitPreferences({ ...unitPreset("imperial"), depth: "nautical" }),
+    ).toEqual({ ...unitPreset("imperial"), depth: "metric" });
+    expect(resolveUnitPreferences({ pressure: "imperial" })).toEqual({
+      ...unitPreset("metric"),
+      pressure: "imperial",
+    });
   });
 });

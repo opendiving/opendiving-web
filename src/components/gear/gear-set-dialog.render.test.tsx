@@ -17,7 +17,7 @@ import { memoryStorage, useStorage } from "@/test/memory-storage";
 // The weight box and its label read the diver's units, so this render needs an
 // auth context. Metric, which is every existing account's default.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // The dialog's own network. `importOriginal` keeps `gearItemLabel` and

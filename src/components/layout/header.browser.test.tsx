@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 
 import { Header } from "./header";
 import type { User } from "@/lib/api/auth";
+import { unitPreset } from "@/lib/units";
 
 // The layout under test is the stylesheet's: `fixed`, `w-2/3`, `invisible`
 // and `md:hidden`.
@@ -60,7 +61,7 @@ beforeEach(async () => {
     name: "Sam Reef",
     username: "samreef",
     email: "sam@example.com",
-    units: "metric",
+    unit_preferences: unitPreset("metric"),
     dive_form_hidden_fields: [],
     dive_form_preset_uuid: null,
   } as User;

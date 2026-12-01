@@ -15,7 +15,7 @@ import {
 import { DIVE_PROFILE_SERIES_KEY } from "@/lib/chart-series-view";
 import { memoryStorage, useStorage } from "@/test/memory-storage";
 import type { DiveProfile, DiveProfileEvent } from "@/lib/api/dives";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 
 // These renders read the diver's units, so they need an auth context. Held in a
 // mutable box rather than a fixed literal so a test can switch systems - `vi.mock`'s
@@ -24,7 +24,9 @@ import type { UnitSystem } from "@/lib/units";
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 afterEach(() => {

@@ -16,7 +16,7 @@ vi.mock("@/lib/api/dives", async (importOriginal) => ({
 
 // The card's description reads the diver's units, so it needs an auth context.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // The chart draws SVG against measured geometry, which jsdom has none of. This

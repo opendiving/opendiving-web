@@ -7,7 +7,7 @@ import {
   versionedRequest,
   type MessageResponse,
 } from "./client";
-import type { UnitSystem, UnitPreferenceOverrides } from "@/lib/units";
+import type { UnitPreferences } from "@/lib/units";
 import type { DiveFormFieldKey } from "@/lib/dive-form-fields";
 import type { PictureCrop, PictureKind } from "@/lib/picture";
 
@@ -42,17 +42,17 @@ export interface User {
   gear_service_emails?: boolean;
   renewal_reminder_emails?: boolean;
   year_in_review_emails?: boolean;
-  // Which system every measurement in the app is rendered and entered in. Not
-  // optional, unlike `gear_service_emails` above: the column is `NOT NULL` with a
-  // server default, so a response either carries it or comes from an API this build
-  // cannot talk to anyway (`PATCH /user` would 422 on the settings card's own field).
-  units: UnitSystem;
-  unit_preferences?: UnitPreferenceOverrides;
+  // Which system each measurement family is rendered and entered in - every family,
+  // always. Not optional, unlike `gear_service_emails` above: a response either carries
+  // it or comes from an API this build cannot talk to anyway (`PATCH /user` would 422 on
+  // the settings card's own field). Read it through `useUnits`, which reads a value this
+  // build doesn't know as metric.
+  unit_preferences: UnitPreferences;
   // Which dive-form fields this diver keeps hidden, in the API's canonical order
   // (form order, duplicates collapsed) - so the Fields surfaces decide which preset
   // matches by comparing this list element by element.
   //
-  // Not optional, for the same reason as `units` directly above and unlike
+  // Not optional, for the same reason as `unit_preferences` directly above and unlike
   // `gear_service_emails`: the column is `NOT NULL` with a server default, so a
   // response either carries it or comes from an API this build cannot talk to anyway.
   // It reaches the dive form with the signed-in user record rather than through a
@@ -140,8 +140,8 @@ export interface UpdateProfileData {
   gear_service_emails?: boolean;
   renewal_reminder_emails?: boolean;
   year_in_review_emails?: boolean;
-  units?: UnitSystem;
-  unit_preferences?: UnitPreferenceOverrides;
+  // Merged into the stored record: a family left out keeps its system.
+  unit_preferences?: Partial<UnitPreferences>;
   // Replaced wholesale - there is no "hide one more" verb, because the Fields dialog
   // holds the whole set and sends it. Any order is accepted and stored canonically;
   // this client sends the canonical form anyway so what it holds and what came back

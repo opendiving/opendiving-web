@@ -5,7 +5,7 @@ import { DiveIcon } from "@/components/logo";
 import { UnplacedBackdrop } from "@/components/ui/backdrop-card";
 import type { Dive } from "@/lib/api/dives";
 import { dive as baseDive } from "@/test/dive-fixtures";
-import type { UnitSystem } from "@/lib/units";
+import { unitPreset, type UnitSystem } from "@/lib/units";
 
 // The dive page's heading: its title and line, the three numbers that describe
 // the shape of the dive, and what its map is handed - the map itself is covered
@@ -14,7 +14,9 @@ import type { UnitSystem } from "@/lib/units";
 
 const auth = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: auth.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(auth.units) },
+  }),
 }));
 
 const tiles = vi.hoisted(() => ({ drawn: true as boolean | undefined }));

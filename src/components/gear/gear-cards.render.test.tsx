@@ -8,7 +8,7 @@ import { GearItemCard } from "./gear-item-card";
 import { GearSetCard } from "./gear-set-card";
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 const gearItem = (overrides: Partial<GearItem> = {}): GearItem => ({

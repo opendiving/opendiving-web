@@ -7,13 +7,14 @@ import { UnplacedBackdrop } from "@/components/ui/backdrop-card";
 import { DiveSiteHero } from "./dive-site-hero";
 import { DiveSiteInfoCard } from "./dive-site-info-card";
 import { DiveSiteSpeciesCard } from "./dive-site-species-card";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 
 // What the site page says about the site itself: its hero, with the line the
 // finder's row carries and what the diver's dives there add up to, the rest of
 // what it records, and the species seen on them.
 
 const account = vi.hoisted(() => ({
-  user: { uuid: "user-1", units: "metric" as "metric" | "imperial" },
+  user: { uuid: "user-1", unit_preferences: {} as Partial<UnitPreferences> },
 }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => account,
@@ -49,7 +50,7 @@ const row = (label: string) =>
   screen.getByText(label, { selector: "div" }).nextElementSibling;
 
 beforeEach(() => {
-  account.user.units = "metric";
+  account.user.unit_preferences = unitPreset("metric");
   vi.mocked(speciesAPI.getLifeList).mockReset();
   vi.mocked(MapBackdrop).mockClear();
 });
@@ -215,7 +216,7 @@ describe("DiveSiteHero", () => {
   });
 
   it("reads the line's depths and altitude in the diver's units", () => {
-    account.user.units = "imperial";
+    account.user.unit_preferences = unitPreset("imperial");
     render(
       <DiveSiteHero
         back={BACK}

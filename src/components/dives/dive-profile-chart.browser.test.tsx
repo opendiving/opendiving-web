@@ -26,7 +26,7 @@ import {
 import "@/app/globals.css";
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 
 // A 19 m dive with a full deco panel. Depth's axis ends on 20 and the NDL row's

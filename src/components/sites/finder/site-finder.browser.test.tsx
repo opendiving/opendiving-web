@@ -18,7 +18,7 @@ vi.mock("./site-finder-map-lazy", () => ({
   SiteFinderMap: () => <div data-testid="map" />,
 }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 vi.mock("@/lib/api/dive-sites", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/dive-sites")>();

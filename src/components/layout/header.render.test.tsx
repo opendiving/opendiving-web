@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Header } from "./header";
 import type { User } from "@/lib/api/auth";
+import { unitPreset } from "@/lib/units";
 import { PARTNER_APPS } from "@/lib/partners";
 
 // Returned by identity rather than rebuilt per call - the real `AuthContext`
@@ -60,7 +61,7 @@ const diver = (overrides: Partial<User> = {}): User => ({
   name: "Sam Reef",
   username: "samreef",
   email: "sam@example.com",
-  units: "metric",
+  unit_preferences: unitPreset("metric"),
   dive_form_hidden_fields: [],
   dive_form_preset_uuid: null,
   ...overrides,

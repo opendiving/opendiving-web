@@ -47,7 +47,7 @@ vi.mock("next/navigation", () => ({
 // The hero's figures read the diver's units, and its map is covered where it
 // lives.
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 vi.mock("@/components/map/map-backdrop", () => ({
   MapBackdrop: () => null,

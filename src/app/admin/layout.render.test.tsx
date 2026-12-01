@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import AdminLayout from "./layout";
 import type { User } from "@/lib/api/auth";
+import { unitPreset } from "@/lib/units";
 
 // One object per state, handed back by identity: `useAuthGuard` reads the auth
 // context, and a fresh object per render is what has looped page tests here
@@ -29,7 +30,7 @@ const diver = (overrides: Partial<User> = {}): User => ({
   name: "Sam Reef",
   username: "samreef",
   email: "sam@example.com",
-  units: "metric",
+  unit_preferences: unitPreset("metric"),
   dive_form_hidden_fields: [],
   dive_form_preset_uuid: null,
   ...overrides,

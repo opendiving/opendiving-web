@@ -1551,7 +1551,7 @@ describe("profileScalePlacement", () => {
 });
 
 it("uses independent depth, pressure and temperature preferences for profile channels", () => {
-  const mixed = resolveUnitPreferences("metric", {
+  const mixed = resolveUnitPreferences({
     depth: "imperial",
     pressure: "imperial",
   });

@@ -10,6 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { DiveSiteDialog } from "./dive-site-dialog";
 import type { DiveSite, DiveSiteLookupItem } from "@/lib/api/dive-sites";
+import { unitPreset, type UnitPreferences } from "@/lib/units";
 
 // The real constants, with only the transport replaced.
 vi.mock("@/lib/api/dive-sites", async (importOriginal) => ({
@@ -42,7 +43,7 @@ vi.mock("@/lib/api/geocoding", async (importOriginal) => ({
 // The search puts a distance on its rows, and the depths and the altitude are
 // typed, in the units read off the diver's account.
 const account = vi.hoisted(() => ({
-  user: { uuid: "user-1", units: "metric" as "metric" | "imperial" },
+  user: { uuid: "user-1", unit_preferences: {} as Partial<UnitPreferences> },
 }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => account,
@@ -77,7 +78,7 @@ const THISTLEGORM: DiveSiteLookupItem = {
 
 beforeEach(() => {
   instance.config = null;
-  account.user.units = "metric";
+  account.user.unit_preferences = unitPreset("metric");
   localStorage.clear();
   reverseGeocode.mockReset();
   reverseGeocode.mockResolvedValue({ status: "unknown" });
@@ -752,7 +753,7 @@ describe("DiveSiteDialog members", () => {
   });
 
   it("sends feet and an altitude in feet as metres", async () => {
-    account.user.units = "imperial";
+    account.user.unit_preferences = unitPreset("imperial");
     const user = userEvent.setup();
     renderDialog();
     fireEvent.change(screen.getByLabelText("Name *"), {

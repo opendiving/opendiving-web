@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { VolumeCombobox } from "./volume-combobox";
 import { VOLUME_GROUPS, type VolumeOption } from "@/lib/cylinder-presets";
-import { toCommittedMetric, type UnitSystem } from "@/lib/units";
+import { toCommittedMetric, unitPreset, type UnitSystem } from "@/lib/units";
 import { divesAPI } from "@/lib/api/dives";
 
 // `vi.hoisted` because a `vi.mock` factory is lifted above every other statement
@@ -13,7 +13,9 @@ import { divesAPI } from "@/lib/api/dives";
 const account = vi.hoisted(() => ({ units: "metric" as UnitSystem }));
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: account.units } }),
+  useAuth: () => ({
+    user: { uuid: "user-1", unit_preferences: unitPreset(account.units) },
+  }),
 }));
 
 vi.mock("@/lib/api/dives", async (importOriginal) => {

@@ -20,7 +20,7 @@ import "@/app/globals.css";
 // scrolls a real list past the cards whose tiles are still being drawn.
 
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { uuid: "user-1", units: "metric" } }),
+  useAuth: () => ({ user: { uuid: "user-1" } }),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dives",
