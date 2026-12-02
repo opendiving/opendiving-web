@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { CertificationViewDialog } from "./certification-view-dialog";
 import { peopleAPI, type Person } from "@/lib/api/people";
 import type { Certification } from "@/lib/api/certifications";
@@ -67,9 +67,12 @@ describe("CertificationViewDialog's instructor", () => {
       expect.stringMatching(/^\/people\/person-1(\?|$)/),
     );
     expect(screen.getByText("@samd")).toBeInTheDocument();
-    expect(peopleAPI.getPersonPictureBlob).toHaveBeenCalledWith(
-      "person-1",
-      "abc",
+    // The fetch runs in an effect, which can land after the commit `findByRole` saw.
+    await waitFor(() =>
+      expect(peopleAPI.getPersonPictureBlob).toHaveBeenCalledWith(
+        "person-1",
+        "abc",
+      ),
     );
     // The label names the role, so the row does not repeat it.
     expect(screen.getAllByText("Instructor")).toHaveLength(1);
