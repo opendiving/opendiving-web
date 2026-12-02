@@ -420,7 +420,9 @@ since. Anything it reported that is still present comes back as an alert on the 
 to `main` — Trivy over `package-lock.json`, no `npm ci` and no image built — which _fails the check_
 on a HIGH or CRITICAL that has a fix available. That is about a change you are proposing rather than
 about what is deployed, so it stays out of the alerts above. It ignores findings with no fix
-published, because there is no move to make on those. It replaced `ci.yml`'s
+published, because there is no move to make on those. A fixed one the tree cannot take yet goes in
+`.trivyignore.yaml`, pinned to the installed version and given an `expired_at` date, so a bump or
+the date brings it back; the file says why each one waits. It replaced `ci.yml`'s
 `npm audit --audit-level=moderate`, and that swap was not a wash — see _What none of this watches_.
 
 `code-quality.yml`'s **dependency-review** job is the third angle on the same PR, and the only one

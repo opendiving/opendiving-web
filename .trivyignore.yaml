@@ -1,0 +1,62 @@
+# Read by the `dependencies` job in `.github/workflows/vulnerability-scan.yml`. An entry is for a
+# fixed advisory the tree cannot take yet. It names the installed version by purl, so a bump
+# brings the finding back, and it carries `expired_at`, so the scan fails again on that date.
+
+vulnerabilities:
+  # Sixteen of tar's fixes start at 8.0.0, and 8 drops the Node stream `@acalcutt/node-pre-gyp`
+  # pipes into `tar.extract()`, so MapLibre Native's install fails under an override.
+  # CVE-2026-140242 is fixed in 7.5.24, but moving tar puts it before `dependency-review`, whose
+  # allow-list cannot expire; tar moves once a version clears the rest. It runs only while
+  # `npm ci` unpacks MapLibre's own release archive, and the image does not ship it. Remove
+  # once node-pre-gyp accepts tar 8 or tar 7.5 takes the fixes.
+  - id: CVE-2026-140234
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140235
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140236
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140238
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140239
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140240
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140241
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140242
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140244
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140245
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140246
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140247
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140248
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140249
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140250
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140251
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
+  - id: CVE-2026-140252
+    purls: [pkg:npm/tar@7.5.22]
+    expired_at: 2027-01-02
