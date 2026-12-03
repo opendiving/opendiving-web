@@ -308,7 +308,7 @@ export function recordingLabel(recording: Recording): string {
  *
  * A recording with samples and no files is first-class rather than degenerate —
  * it is what an import builds from a logbook of several dives, whose file
- * belongs to no one dive, and what a merge of two such recordings leaves — so
+ * belongs to no one dive, and what a merge of such recordings leaves — so
  * the list says so in words instead of rendering an empty row that reads as
  * a loss.
  *
@@ -401,7 +401,7 @@ export const DELETE_DIVE_CONFIRMATION =
 function unreproducibleSamples(recording: Recording): string | null {
   switch (recording.profile?.provenance) {
     case "merge":
-      return "they were merged from two recordings";
+      return "they were merged from several recordings";
     case "divejson_import":
       return "they came in through the converter";
     default:

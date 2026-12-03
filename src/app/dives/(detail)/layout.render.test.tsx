@@ -85,11 +85,11 @@ vi.mock("@/components/dives/dive-merge-action", () => ({
   }: {
     onMerged: () => void;
     reloadToken?: number;
-    children: (openMerge: null) => React.ReactNode;
+    children: (merge: { openMerge: null; suggestion: null }) => React.ReactNode;
   }) => {
     merge.onMerged = onMerged;
     merge.tokens.push(reloadToken);
-    return children(null);
+    return children({ openMerge: null, suggestion: null });
   },
 }));
 
@@ -267,12 +267,13 @@ describe("DiveDetailLayout's neighbour reload token", () => {
   });
 
   it("moves one token that both neighbour readers see", async () => {
-    // The two components on this page that read `GET /dive/{uuid}/neighbors`
-    // go stale on the same event and cannot notice it themselves: a merge this
+    // The two components on this page that read the dives around this one -
+    // the pager's neighbours and the merge action's list - go stale on the
+    // same event and cannot notice it themselves: a merge this
     // dive survived soft-deletes the dive it absorbed while leaving the uuid on
     // screen unchanged, so neither effect re-runs. The page is the only party
     // that knows, which is why the signal is owned here rather than in either
-    // of them - and why it has to reach *both*. Reaching only the merge dialog
+    // of them - and why it has to reach *both*. Reaching only the merge action
     // leaves the pager with a live arrow onto a dive that no longer resolves.
     dive.current = makeDive();
     render(

@@ -53,8 +53,9 @@ one.
   pressure and the deco ceiling on the depth plot; on a panel under it the **heart rate** the wrist
   sensor or strap measured, then the six readouts the computer itself computed — **no-deco time,
   time to surface, ppO₂, CNS and both gradient factors**; and the device's own event markers along
-  the axis. The dive page states the heart rate's maximum and average. A computer that chopped one
-  dive into two logs them as two dives, and **Merge** folds them back into one.
+  the axis. The dive page states the heart rate's maximum and average. A computer that ends a dive
+  whenever its diver surfaces for a while logs one dive in several pieces, and **Merge** folds them
+  back into one in a single step; the dive's page suggests it where the pieces are close in time.
 - **Air consumption** — SAC and RMV are derived automatically, including a **per-tank breakdown**
   across recorded gas switches on multi-tank dives, with a consumption trend chart on the Home page.
 - **Trips** — group dives into a liveaboard or a holiday week, a part at a time: each part carries

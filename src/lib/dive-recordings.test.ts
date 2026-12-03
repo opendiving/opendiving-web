@@ -419,7 +419,7 @@ describe("deleteFileConfirmation", () => {
   });
 
   it.each([
-    ["merge", "they were merged from two recordings"],
+    ["merge", "they were merged from several recordings"],
     ["divejson_import", "they came in through the converter"],
   ] as const)(
     "keeps a recording whose %s samples no file could produce again",

@@ -845,15 +845,12 @@ export interface Recording extends RecordingReadouts {
 /** What `POST /dives/merge` produced. */
 export interface DiveMergeResult {
   // The surviving dive, read back whole - its recordings, cylinders and figures
-  // as merged. Always the earlier of the two.
+  // as merged. Always the earliest of the dives merged.
   dive: Dive;
-  // The dive that was merged away. It is soft-deleted and **not recoverable
-  // through the API**, so nothing should keep navigating to it.
-  removed_dive_uuid: string;
-  // True when the two turned out to be one computer's two records of one dive
-  // and were folded into a single recording, samples and all. False when they
-  // were two different computers and the recordings were appended side by side.
-  folded: boolean;
+  // The dives merged away, in the order they were absorbed. Each is
+  // soft-deleted and **not recoverable through the API**, so nothing should
+  // keep navigating to one.
+  removed_dive_uuids: string[];
 }
 
 /**
@@ -1323,9 +1320,9 @@ export interface DiveRenumberResult {
 
 /**
  * One of the two dives chronologically adjacent to another, from
- * `/dive/{uuid}/neighbors`. Enough to label a link and follow it, and to tell the
- * two apart in the merge dialog - the neighbour itself is loaded when the diver
- * actually goes there.
+ * `/dive/{uuid}/neighbors`. Enough to label a link and follow it - the neighbour
+ * itself is loaded when the diver actually goes there - and the base of a merge
+ * candidate's row.
  */
 export interface DiveNeighbor {
   uuid: string;
@@ -1352,6 +1349,42 @@ export interface DiveNeighbor {
 export interface DiveNeighbors {
   previous: DiveNeighbor | null;
   next: DiveNeighbor | null;
+}
+
+/**
+ * One dive of the run a merge is offered over, from
+ * `/dive/{uuid}/merge-candidates`: what a neighbour carries, where the dive lies
+ * in time, and whether it is likely the same dive as the one asked about.
+ */
+export interface DiveMergeCandidate extends DiveNeighbor {
+  // True on every row of the group likely one dive with the one asked about,
+  // that dive's own row included.
+  likely_same_dive: boolean;
+  // Seconds at the surface between the end of the dives above this row and this
+  // dive's start, 0 where they overlap; null on the first row.
+  surface_time_before: number | null;
+  // The dive's span on one axis the rows share, in milliseconds from the
+  // earliest start among the rows - the recordings' own starts and samples,
+  // not the dive's editable `start_time` and `submerged_time`.
+  start_on_axis: number;
+  end_on_axis: number;
+  // The device of the recording the outline is drawn from, as on a `getDives`
+  // row; null where its files named none.
+  device: RecordingDevice | null;
+  depth_outline: DepthOutline | null;
+}
+
+/**
+ * The dives a merge of one dive is offered over, earliest first and this dive's
+ * own row among them, and whether the app suggests the merge. Which dives are
+ * listed and which are likely one dive is the API's rule, drawn as given.
+ * `dives` is empty for a dive with no recording.
+ */
+export interface DiveMergeCandidates {
+  dives: DiveMergeCandidate[];
+  // True where at least two rows are likely the same dive, until the diver
+  // keeps them separate.
+  merge_suggested: boolean;
 }
 
 /**
@@ -1794,15 +1827,40 @@ export const divesAPI = {
   },
 
   /**
-   * Fold two dives into one - one computer's two records of a dive it chopped
-   * in half, or two computers' records of one dive.
-   *
-   * The two uuids are symmetric inputs: which survives is the server's answer
-   * (the earlier dive), not the caller's, and the response says which it was.
-   * The other is soft-deleted and **not recoverable through the API**, so
-   * anything holding `removed_dive_uuid` must stop pointing at it.
+   * The run of dives a merge of `diveUuid` is offered over, and whether the app
+   * suggests it. Separate from `getDive` for `getDiveNeighbors`' reason: the
+   * answer moves whenever any other dive is added, moved or deleted.
    */
-  async mergeDives(diveUuids: [string, string]): Promise<DiveMergeResult> {
+  async getDiveMergeCandidates(diveUuid: string): Promise<DiveMergeCandidates> {
+    const response = await apiClient.get<DiveMergeCandidates>(
+      `/dive/${diveUuid}/merge-candidates`,
+    );
+    return response.data;
+  },
+
+  /**
+   * Stop suggesting that `diveUuid` and the dives likely one dive with it be
+   * merged. Answers the merge candidates as they now stand, `merge_suggested`
+   * false; the rows and the merge itself are untouched.
+   */
+  async keepDivesSeparate(diveUuid: string): Promise<DiveMergeCandidates> {
+    const response = await apiClient.post<DiveMergeCandidates>(
+      `/dive/${diveUuid}/keep-separate`,
+    );
+    return response.data;
+  },
+
+  /**
+   * Fold any number of dives into one - one computer's records of a dive it
+   * logged in pieces, and other computers' records of the same dive. From 2 to
+   * 100 uuids, none twice.
+   *
+   * The uuids are symmetric inputs: which survives is the server's answer (the
+   * earliest dive), not the caller's, and the response says which it was. The
+   * others are soft-deleted and **not recoverable through the API**, so
+   * anything holding one of `removed_dive_uuids` must stop pointing at it.
+   */
+  async mergeDives(diveUuids: string[]): Promise<DiveMergeResult> {
     const response = await apiClient.post<DiveMergeResult>("/dives/merge", {
       dive_uuids: diveUuids,
     });

@@ -81,17 +81,13 @@ export default function DiveDetailLayout({
   // to read this as a cache.
   // Bumped when something changes which dives are adjacent to this one without
   // changing which dive is on screen. A merge this dive survived is the only
-  // such event today, and it is invisible to both neighbour consumers on their
-  // own: the uuid is the same string afterwards, so neither effect re-runs, and
-  // the pager and the merge dialog would both go on offering the dive that was
-  // just absorbed - soft-deleted, and a 404 the moment either is clicked.
+  // such event today, and it is invisible to the pager and the merge action on
+  // their own: the uuid is the same string afterwards, so neither effect
+  // re-runs, and both would go on offering the dives that were just absorbed -
+  // soft-deleted, and a 404 the moment either is clicked.
   //
-  // Owned here rather than in each component because both read the same
-  // endpoint about the same dive and go stale on the same event. They still
-  // fetch separately, which costs one extra request per dive page; that is the
-  // cheaper half of the trade against hoisting the neighbours themselves, which
-  // would rewrite the pager's uuid-keying - the thing standing between a
-  // keyboard diver and a pager aimed at the dive they just left.
+  // Owned here rather than in each component because both describe the dives
+  // around this one and go stale on the same event, which only the page sees.
   const [neighborsToken, setNeighborsToken] = useState(0);
   const [links, setLinks] = useState<{
     tripUuid?: string;
@@ -240,59 +236,79 @@ export default function DiveDetailLayout({
 
   return (
     <div aria-busy={isLoadingDive}>
-      <DiveHero
+      <DiveMergeAction
         dive={dive}
-        back={back}
-        // The pager where a trip's and a site's Log a dive is, and Edit with
-        // the rest under the menu - see "The adjacent-dive pager" in
-        // DECISIONS.md.
-        actions={
+        reloadToken={neighborsToken}
+        onMerged={() => {
+          refreshDive();
+          setNeighborsToken((count) => count + 1);
+        }}
+      >
+        {({ openMerge, suggestion }) => (
           <>
-            <DiveNeighborNav
-              diveUuid={dive.uuid}
-              reloadToken={neighborsToken}
-              className={HERO_CONTROL}
-            />
-            <DiveInfoDialog dive={dive} />
-            <DiveMergeAction
+            <DiveHero
               dive={dive}
-              reloadToken={neighborsToken}
-              onMerged={() => {
-                refreshDive();
-                setNeighborsToken((count) => count + 1);
-              }}
-            >
-              {(openMerge) => (
-                <ItemActionsMenu
-                  variant="ghost"
-                  size="sm"
-                  className={HERO_CONTROL}
-                >
-                  <DropdownMenuItem
-                    render={
-                      <Link href={withReturnTo(`/dives/${dive.uuid}/edit`)} />
-                    }
-                  >
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit
-                  </DropdownMenuItem>
-                  {/* Absent on a hand-logged dive, or one with no neighbour. */}
-                  {openMerge && (
-                    <DropdownMenuItem onClick={openMerge}>
-                      <Merge className="h-4 w-4 mr-2" />
-                      Merge
-                    </DropdownMenuItem>
-                  )}
-                  <DeleteMenuItem
-                    onSelect={() => del.requestDelete(dive.uuid)}
-                    disabled={isDeleting}
+              back={back}
+              // The pager where a trip's and a site's Log a dive is, and Edit
+              // with the rest under the menu - see "The adjacent-dive pager"
+              // in DECISIONS.md.
+              actions={
+                <>
+                  <DiveNeighborNav
+                    diveUuid={dive.uuid}
+                    reloadToken={neighborsToken}
+                    className={HERO_CONTROL}
                   />
-                </ItemActionsMenu>
-              )}
-            </DiveMergeAction>
+                  <DiveInfoDialog dive={dive} />
+                  <ItemActionsMenu
+                    variant="ghost"
+                    size="sm"
+                    className={HERO_CONTROL}
+                  >
+                    <DropdownMenuItem
+                      render={
+                        <Link href={withReturnTo(`/dives/${dive.uuid}/edit`)} />
+                      }
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit
+                    </DropdownMenuItem>
+                    {/* Absent on a hand-logged dive, or one with no other dive
+                        close enough in time to be a piece of it. */}
+                    {openMerge && (
+                      <DropdownMenuItem onClick={openMerge}>
+                        <Merge className="h-4 w-4 mr-2" />
+                        Merge
+                      </DropdownMenuItem>
+                    )}
+                    <DeleteMenuItem
+                      onSelect={() => del.requestDelete(dive.uuid)}
+                      disabled={isDeleting}
+                    />
+                  </ItemActionsMenu>
+                </>
+              }
+            />
+
+            <div className={HERO_BODY}>
+              {suggestion}
+              <DiveDetailProvider
+                value={{
+                  dive,
+                  isLoading: isLoadingDive,
+                  trip,
+                  course,
+                  contact,
+                  people,
+                  refreshDive,
+                }}
+              >
+                {children}
+              </DiveDetailProvider>
+            </div>
           </>
-        }
-      />
+        )}
+      </DiveMergeAction>
 
       <ConfirmDialog
         open={del.pendingId !== null}
@@ -303,22 +319,6 @@ export default function DiveDetailLayout({
         isLoading={isDeleting}
         onConfirm={del.confirmDelete}
       />
-
-      <div className={HERO_BODY}>
-        <DiveDetailProvider
-          value={{
-            dive,
-            isLoading: isLoadingDive,
-            trip,
-            course,
-            contact,
-            people,
-            refreshDive,
-          }}
-        >
-          {children}
-        </DiveDetailProvider>
-      </div>
     </div>
   );
 }

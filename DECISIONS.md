@@ -6113,42 +6113,40 @@ device's curves. It falls back to the first charted recording when the chosen on
 recordings with samples get a button, since one without answers 404 at
 `GET /dive/{uuid}/recording/{rid}/profile`.
 
-## Merge offers the two neighbours, and says what it does not combine
+## Merge lists the API's run of dives, and picks a span of them
 
-`DiveMergeAction` in the dive page's actions menu offers exactly the dives from
-`GET /dive/{uuid}/neighbors`: a computer that surfaced briefly logs one dive as two consecutive
-ones, and a second computer's record sits in the same place, so candidates are never more than one
-step away. The menu offers no Merge on a dive with no recording, since the API refuses to merge a
-hand-entered dive. The dialog says two things the word "merge" hides. Which dive survives is the
-server's answer — the earlier by the match gates' clock rule — so the action navigates to whatever
-comes back; the losing uuid is soft-deleted and would 404. And the oxygen-exposure readings are not
-combined: CNS and OTU are each device's running accounting, so every recording keeps its own, and a
-fold of one computer's two records only fills the surviving recording's blanks.
+`DiveMergeAction` reads `GET /dive/{uuid}/merge-candidates` once for the menu item and the
+suggestion below the hero, and draws its rows as given: which dives are listed, the surface time
+between them and which are likely one dive are the API's rule, so the phone or an API key never has
+to write it again. The checked rows are always consecutive and include this dive's, since a dive
+left out of the middle would stay a dive of its own inside the merged dive's time. The dialog states
+no threshold; the surface times on the list are the figures. Which dive survives is the server's
+answer — the earliest — so the action follows the response, never its own first checked row. And it
+says the oxygen-exposure readings are not combined: CNS and OTU are each device's running
+accounting, so every recording keeps its own.
 
-## The neighbours go stale without the uuid changing, so the page carries a reload token
+## A merge changes the dives around this one without changing the uuid, so the page carries a reload token
 
-The pager and `DiveMergeAction` both fetch `GET /dive/{uuid}/neighbors` keyed on the dive's uuid,
-which is right for navigation but blind to a merge this dive survives: the absorbed dive stops
-resolving while the uuid on screen stays the same, so both would keep offering it — a second merge
-failing, or a live arrow bouncing the diver to `/dives` with a load error. Repairing a three-part
-split takes two merges in a row, so this is the ordinary path. `neighborsToken` in
+The pager and `DiveMergeAction` both read the dives around this one keyed on its uuid, which is
+right for navigation but blind to a merge this dive survives: the absorbed dives stop resolving
+while the uuid on screen stays the same, so both would keep offering them — a second merge failing,
+or a live arrow bouncing the diver to `/dives` with a load error. `neighborsToken` in
 `dives/(detail)/layout.tsx` is bumped beside `refreshDive` and read by both; the page owns it
 because only the page knows the event happened, and a signal reaching one component repairs the
-dialog and leaves the arrow. Hoisting the neighbours themselves to save the second request is
-rejected: it would rewrite the pager's uuid-keying and the dead-until-known states a keyboard diver
-depends on.
+dialog and leaves the arrow. Hoisting the neighbours themselves into the page is rejected: it would
+rewrite the pager's uuid-keying and the dead-until-known states a keyboard diver depends on.
 
 ## A recording with no files says so, and which kind of nothing it is
 
 A recording can carry samples and no downloadable file: what an import builds from a logbook of
-several dives, and what a merge of two such recordings leaves. `noFileKeptSentence` gives it a row
-of its own; a device silently missing from the file list looks like data loss. Which kind it is
-comes from `DiveProfileInfo.provenance` (`file`, `divejson_import`, `merge`), because the
-recording's shape cannot say: `files` is empty either way. It is the profile's fact, not the
-recording's; the API publishes a closed enum rather than the open-ended `dive_profile.parser_key`;
-and the sentence has a fallback with no provenance, for an import that carried a device but neither
-profile nor files. `DiveProfile`, the recording profile route's shape and `DiveProfileChart`'s prop
-type, deliberately omits the member: a chart has no business requiring provenance. In
+several dives, and what a merge of such recordings leaves. `noFileKeptSentence` gives it a row of
+its own; a device silently missing from the file list looks like data loss. Which kind it is comes
+from `DiveProfileInfo.provenance` (`file`, `divejson_import`, `merge`), because the recording's
+shape cannot say: `files` is empty either way. It is the profile's fact, not the recording's; the
+API publishes a closed enum rather than the open-ended `dive_profile.parser_key`; and the sentence
+has a fallback with no provenance, for an import that carried a device but neither profile nor
+files. `DiveProfile`, the recording profile route's shape and `DiveProfileChart`'s prop type,
+deliberately omits the member: a chart has no business requiring provenance. In
 `DiveRecordingsCard`, a file-less recording is the only one offered a whole-recording delete, since
 the per-file route needs a file.
 
