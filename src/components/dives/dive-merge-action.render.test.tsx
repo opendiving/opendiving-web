@@ -415,7 +415,7 @@ describe("DiveMergeAction: the dialog's list", () => {
 
     expect(within(dialog).getByText("4min at the surface")).toBeVisible();
     const boundary = within(dialog).getByText("35min at the surface");
-    expect(boundary).toHaveAttribute("data-boundary");
+    expect(boundary.closest("[data-boundary]")).not.toBeNull();
     expect(dialog.querySelectorAll("[data-boundary]")).toHaveLength(1);
   });
 
@@ -449,8 +449,8 @@ describe("DiveMergeAction: the dialog's list", () => {
     const dialog = await openDialog();
 
     const list = within(dialog).getByRole("list", { name: "Dives to merge" });
-    expect(within(list).getByText("Dec 4, 2026, 00:05")).toBeVisible();
-    expect(within(list).getByText("23:50")).toBeVisible();
+    expect(within(list).getByText("#213 · Dec 4, 2026, 00:05")).toBeVisible();
+    expect(within(list).getByText("#212 · 23:50")).toBeVisible();
   });
 
   it("says how far a row placed by its depth line has its clock, on this dive's clock", async () => {
@@ -477,16 +477,13 @@ describe("DiveMergeAction: the dialog's list", () => {
     const dialog = await openDialog();
     const list = within(dialog).getByRole("list", { name: "Dives to merge" });
     expect(within(dialog).getByText("Dec 3, 2026")).toBeVisible();
-    expect(within(list).getByText("Dec 6, 2026, 11:54")).toBeVisible();
-    expect(within(list).getByText("10:54")).toBeVisible();
+    expect(within(list).getByText("#300 · Dec 6, 2026, 11:54")).toBeVisible();
+    expect(within(list).getByText("#212 · 10:54")).toBeVisible();
+    expect(within(list).getAllByText("9min · 8 m")).toHaveLength(2);
     expect(
-      within(list).getByText(
-        "9min · 8 m · Suunto Ocean · clock 3 days and 1 hour ahead",
-      ),
+      within(list).getByText("Suunto Ocean · clock 3 days and 1 hour ahead"),
     ).toBeVisible();
-    expect(
-      within(list).getByText("9min · 8 m · Shearwater Perdix 2"),
-    ).toBeVisible();
+    expect(within(list).getByText("Shearwater Perdix 2")).toBeVisible();
     expect(
       within(dialog).getByRole("img", {
         name: "The checked dives on one time axis, 10:54 to 11:03",
@@ -506,10 +503,9 @@ describe("DiveMergeAction: the dialog's list", () => {
     renderAction();
     const dialog = await openDialog();
 
-    expect(
-      within(dialog).getByText("6min · 5 m · Shearwater Perdix 2"),
-    ).toBeVisible();
-    expect(within(dialog).getByText("4min · 6 m · Suunto Ocean")).toBeVisible();
+    const list = within(dialog).getByRole("list", { name: "Dives to merge" });
+    expect(within(list).getAllByText("Shearwater Perdix 2")).toHaveLength(2);
+    expect(within(list).getByText("Suunto Ocean")).toBeVisible();
   });
 
   it("names no computer where every row has the same one", async () => {
@@ -561,7 +557,7 @@ describe("DiveMergeAction: the checked rows are a span", () => {
 
     expect(checkedClocks()).toEqual(["10:54"]);
     expect(
-      screen.getByText("Pick at least one more dive to merge with this one."),
+      screen.getByText("Pick at least one more dive to merge."),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Merge dives" })).toBeDisabled();
   });
@@ -604,6 +600,22 @@ describe("DiveMergeAction: the result and the merge", () => {
         name: "The checked dives on one time axis, 10:41 to 11:31",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("draws every checked dive the lane's full depth, on one depth scale", async () => {
+    // As one chart with gaps: the 9.1 m dive's deepest slice reaches the
+    // lane's foot and the 5 m dive's stops five-ninths of the way down, rather
+    // than each curve filling a block of its own height.
+    renderAction();
+    const dialog = await openDialog();
+    const line = (uuid: string) => {
+      const block = dialog.querySelector<HTMLElement>(`[data-dive="${uuid}"]`);
+      expect(block?.style.height).toBe("");
+      return block?.querySelectorAll("path")[1]?.getAttribute("d");
+    };
+
+    expect(line("d214")).toContain(" 50,100 ");
+    expect(line("d210")).toContain(" 50,54.95 ");
   });
 
   it("states the time in the water for each computer where there are several", async () => {

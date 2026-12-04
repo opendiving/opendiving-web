@@ -7,7 +7,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -66,6 +65,17 @@ function rowFigures(row: DiveMergeCandidate, units: UnitSelection): string {
 function rowClock(row: DiveMergeCandidate): string {
   const clock = clockAheadPhrase(row.clock_ahead);
   return clock ? ` · ${clock}` : "";
+}
+
+// The line under a row's start: its computer where the rows have several, and
+// how far its clock is from this dive's.
+function rowNote(row: DiveMergeCandidate, labelDevice: boolean): string {
+  return [
+    labelDevice ? mergeRowDevice(row) : null,
+    clockAheadPhrase(row.clock_ahead),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 // The checkbox's one accessible name: number, start, time in the water and
@@ -133,16 +143,12 @@ function MergeDialogBody({
     <>
       <DialogHeader className="shrink-0">
         <DialogTitle>Merge dives</DialogTitle>
-        <DialogDescription>
-          The dives that look like one dive are already picked. Check or uncheck
-          a dive to change where the merged dive starts and ends.
-        </DialogDescription>
       </DialogHeader>
 
       <MergeResult checked={checked} rows={rows} units={units} />
 
       <div className="min-h-36 shrink overflow-y-auto">
-        <p className="mb-1 text-xs font-medium text-muted-foreground">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">
           {listDay}
         </p>
         <ul aria-label="Dives to merge">
@@ -152,29 +158,21 @@ function MergeDialogBody({
             const day = mergeRowDay(row);
             const time = formatDiveTimeOnly(row.start_time);
             const surface = row.surface_time_before ?? 0;
-            // Where the API stops thinking the dives are one: a heavier rule
-            // and heavier text, so it does not rest on colour.
+            const note = rowNote(row, labelRows);
             const isBoundary =
               index > 0 &&
               rows[index - 1].likely_same_dive !== row.likely_same_dive;
             return (
               <li key={row.uuid}>
-                {index > 0 && (
-                  <div
-                    data-boundary={isBoundary ? "" : undefined}
-                    className={cn(
-                      "ml-2 border-l pl-5 text-xs",
-                      isBoundary
-                        ? "border-l-2 border-foreground py-1.5 font-semibold text-foreground"
-                        : "border-dashed py-0.5 text-muted-foreground",
-                    )}
-                  >
-                    {surface > 0 ? surfaceTimeLabel(surface) : null}
-                  </div>
-                )}
+                {index > 0 &&
+                  (isBoundary ? (
+                    <BoundaryGap surface={surface} />
+                  ) : (
+                    <ThreadGap surface={surface} />
+                  ))}
                 <label
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-2 py-1.5",
+                    "flex min-h-11 items-center gap-3 rounded-md border bg-card px-3 py-2",
                     !isCurrent &&
                       !isMerging &&
                       "cursor-pointer hover:bg-accent",
@@ -191,20 +189,29 @@ function MergeDialogBody({
                     }
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-medium">#{row.dive_number}</span>
-                      <span>{day === listDay ? time : `${day}, ${time}`}</span>
-                      {isCurrent && (
-                        <span className="text-xs font-medium text-muted-foreground">
-                          This dive
+                    {/* Time and depth at the line's end, and on a line of
+                        their own where a start on another day leaves no room. */}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="font-semibold">
+                        #{row.dive_number} ·{" "}
+                        {day === listDay ? time : `${day}, ${time}`}
+                      </span>
+                      <span className="ml-auto flex items-center gap-2">
+                        {isCurrent && (
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                            This dive
+                          </span>
+                        )}
+                        <span className="text-sm text-muted-foreground tabular-nums">
+                          {rowFigures(row, units)}
                         </span>
-                      )}
+                      </span>
                     </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {rowFigures(row, units)}
-                      {labelRows && ` · ${mergeRowDevice(row)}`}
-                      {rowClock(row)}
-                    </span>
+                    {note && (
+                      <span className="block text-xs text-muted-foreground">
+                        {note}
+                      </span>
+                    )}
                   </span>
                 </label>
               </li>
@@ -246,9 +253,47 @@ function MergeDialogBody({
   );
 }
 
+// The surface time between two dives, on a thread from checkbox to checkbox; a
+// short length of thread alone where the dives overlap. The thread's column is
+// the checkbox's, inset by the tile's border and padding, so it meets each box
+// at its middle and the text lines up with the row's start.
+function ThreadGap({ surface }: { surface: number }) {
+  return (
+    <div className="flex gap-3 px-[calc(--spacing(3)+1px)]">
+      <span aria-hidden className="flex w-4 shrink-0 justify-center">
+        <span className="w-px bg-border" />
+      </span>
+      <span className="min-h-2 py-1 text-xs text-muted-foreground">
+        {surface > 0 ? surfaceTimeLabel(surface) : null}
+      </span>
+    </div>
+  );
+}
+
+// The surface time where the API starts or stops thinking the dives one,
+// across a rule, so the break does not rest on colour.
+function BoundaryGap({ surface }: { surface: number }) {
+  return (
+    <div
+      data-boundary=""
+      className="flex items-center gap-2 py-3 text-xs text-muted-foreground"
+    >
+      <span aria-hidden className="h-px flex-1 bg-border" />
+      {surface > 0 && (
+        <>
+          <span>{surfaceTimeLabel(surface)}</span>
+          <span aria-hidden className="h-px flex-1 bg-border" />
+        </>
+      )}
+    </div>
+  );
+}
+
 // The checked dives at their real places on one axis, a lane per computer,
 // and the figures they add up to. Scaled to the checked rows alone, so the
-// first block starts at the left edge and the last ends at the right.
+// first block starts at the left edge and the last ends at the right; every
+// block is the lane's full depth, its curve on the one depth scale all lanes
+// share, so they read as one chart with gaps.
 function MergeResult({
   checked,
   rows,
@@ -263,7 +308,10 @@ function MergeResult({
   const length = Math.max(end - start, 1);
   const lanes = mergeLanes(checked);
   const figures = mergeFigures(checked);
-  const deepest = figures.deepest ?? 0;
+  const deepestOutline = checked.reduce(
+    (deepest, row) => Math.max(deepest, ...(row.depth_outline?.values ?? [])),
+    0,
+  );
   const startClock = clockOnMergeAxis(rows, start);
   const endClock = clockOnMergeAxis(rows, end);
 
@@ -284,7 +332,7 @@ function MergeResult({
     <section aria-label="Result" className="shrink-0 space-y-2">
       <p className="font-medium" aria-live="polite">
         {count < 2
-          ? "Pick at least one more dive to merge with this one."
+          ? "Pick at least one more dive to merge."
           : `${diveCount(count)} become dive #${checked[0].dive_number}`}
       </p>
       <div
@@ -303,31 +351,25 @@ function MergeResult({
               data-lane={lane.device}
               className="relative h-10 rounded-sm border-t border-muted-foreground/40"
             >
-              {lane.rows.map((row) => {
-                const depth =
-                  row.max_depth ??
-                  Math.max(0, ...(row.depth_outline?.values ?? [0])) / 100;
-                const height = deepest > 0 ? (depth / deepest) * 100 : 100;
-                return (
-                  <div
-                    key={row.uuid}
-                    data-dive={row.uuid}
-                    className="absolute top-0 overflow-hidden rounded-b-sm bg-teal/15 text-teal"
-                    style={{
-                      left: `${((row.start_on_axis - start) / length) * 100}%`,
-                      width: `${((row.end_on_axis - row.start_on_axis) / length) * 100}%`,
-                      height: `${Math.max(height, 8)}%`,
-                    }}
-                  >
-                    {row.depth_outline && (
-                      <DiveProfileSilhouette
-                        depths={row.depth_outline.values}
-                        className="size-full text-teal"
-                      />
-                    )}
-                  </div>
-                );
-              })}
+              {lane.rows.map((row) => (
+                <div
+                  key={row.uuid}
+                  data-dive={row.uuid}
+                  className="absolute inset-y-0 overflow-hidden rounded-b-sm bg-teal/15 text-teal"
+                  style={{
+                    left: `${((row.start_on_axis - start) / length) * 100}%`,
+                    width: `${((row.end_on_axis - row.start_on_axis) / length) * 100}%`,
+                  }}
+                >
+                  {row.depth_outline && (
+                    <DiveProfileSilhouette
+                      depths={row.depth_outline.values}
+                      deepest={deepestOutline}
+                      className="size-full text-teal"
+                    />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         ))}
