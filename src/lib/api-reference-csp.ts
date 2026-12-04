@@ -14,7 +14,7 @@
  */
 export const API_REFERENCE_STYLE_HASHES = [
   // Scalar's theme, `@scalar/themes`' `getThemeStyles` with fonts off.
-  "'sha256-T13Uev3xCax2N28XaoAE8DOzQZKvPp7ZQVAi1iRREjo='",
+  "'sha256-UJ/OXwmK0FRaUNx6TP7A2UmJa/yW+fshl/tMF+bkz/I='",
   // vue-sonner's toast stylesheet, from `@scalar/use-toasts`.
-  "'sha256-l/2OpPg0d+2VLTLgwjf5mQo2CYwHDEqdj5TjbfEyVJI='",
+  "'sha256-nR+DRtCeV38BEF1qncs5ChKhUhIw79cD09KUgc8mRN0='",
 ];
