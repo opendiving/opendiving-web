@@ -15,6 +15,7 @@ const valid: ContactInput = {
   links: [],
   address: EMPTY_CONTACT_ADDRESS,
   notes: "",
+  custom_properties: [],
 };
 
 const errorPaths = (input: ContactInput) => {
