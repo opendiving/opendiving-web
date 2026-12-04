@@ -45,17 +45,26 @@ export function DiveMergeSuggestion({
           {`${diveCount(likely.length)} between ${clockOnMergeAxis(rows, start)} and ${clockOnMergeAxis(rows, end)}.`}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      {/* Beside the heading where there is room. On a phone, on a row of their
+          own across the card, each as wide as its label at least, and over
+          each other where both do not fit. */}
+      <div className="flex flex-wrap gap-2 max-sm:w-full">
         <Button
           type="button"
           variant="outline"
+          className="max-sm:grow"
           onClick={onKeepSeparate}
           disabled={isKeeping}
         >
           {isKeeping ? <ButtonSpinner className="mr-2" /> : null}
           Keep them separate
         </Button>
-        <Button type="button" onClick={onReview} disabled={isKeeping}>
+        <Button
+          type="button"
+          className="max-sm:grow"
+          onClick={onReview}
+          disabled={isKeeping}
+        >
           Review and merge
         </Button>
       </div>
