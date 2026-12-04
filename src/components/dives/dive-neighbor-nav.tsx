@@ -14,7 +14,7 @@ export interface DiveNeighborNavProps {
   /**
    * Bumped by the page when something has changed which dives are adjacent
    * *without* changing which dive is on screen — today, a merge this dive
-   * survived, which soft-deletes the one it absorbed.
+   * survived, which deletes the one it absorbed.
    *
    * The uuid cannot carry that: it is the same string before and after, so the
    * effect below would never re-run and this pager would keep a live arrow

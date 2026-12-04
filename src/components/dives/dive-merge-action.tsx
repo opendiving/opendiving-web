@@ -139,7 +139,7 @@ export function DiveMergeAction({
       });
 
       // The survivor is the earliest dive, which is often *another* one - and
-      // the uuids merged away are soft-deleted and no longer resolve, so
+      // the dives merged away are deleted and their uuids no longer resolve, so
       // staying here would be a 404 on the next reload.
       if (result.dive.uuid === diveUuid) {
         // Cleared before the page's `onMerged` bumps `reloadToken` and the

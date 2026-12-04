@@ -270,7 +270,7 @@ describe("DiveDetailLayout's neighbour reload token", () => {
     // The two components on this page that read the dives around this one -
     // the pager's neighbours and the merge action's list - go stale on the
     // same event and cannot notice it themselves: a merge this
-    // dive survived soft-deletes the dive it absorbed while leaving the uuid on
+    // dive survived deletes the dive it absorbed while leaving the uuid on
     // screen unchanged, so neither effect re-runs. The page is the only party
     // that knows, which is why the signal is owned here rather than in either
     // of them - and why it has to reach *both*. Reaching only the merge action
@@ -296,14 +296,14 @@ describe("DiveDetailLayout's neighbour reload token", () => {
 
 describe("the dive delete confirmation", () => {
   it("names the files that deleting the dive destroys", async () => {
-    // The dive row is only soft-deleted, but its recordings and every stored
-    // dive-computer file are hard-deleted and their blobs unlinked - so the
-    // files are the part of this a diver cannot get back, and the prompt used
-    // to say nothing but "This action cannot be undone". The claim is asserted
-    // here rather than against the constant because what can regress is the
-    // wiring: the string reaches the dialog through `useDeleteResource`'s
-    // `confirmMessage`, and a page that stopped passing it would still render a
-    // perfectly plausible dialog with no description at all.
+    // Deleting a dive is final, and its recordings and every stored
+    // dive-computer file go with the row and their blobs are unlinked - the
+    // part a diver may not think of, and the part worth downloading first.
+    // The claim is asserted here rather than against the constant because
+    // what can regress is the wiring: the string reaches the dialog through
+    // `useDeleteResource`'s `confirmMessage`, and a page that stopped passing
+    // it would still render a perfectly plausible dialog with no description
+    // at all.
     dive.current = makeDive();
 
     render(

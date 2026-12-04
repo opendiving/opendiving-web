@@ -84,7 +84,7 @@ export default function DiveDetailLayout({
   // such event today, and it is invisible to the pager and the merge action on
   // their own: the uuid is the same string afterwards, so neither effect
   // re-runs, and both would go on offering the dives that were just absorbed -
-  // soft-deleted, and a 404 the moment either is clicked.
+  // deleted, and a 404 the moment either is clicked.
   //
   // Owned here rather than in each component because both describe the dives
   // around this one and go stale on the same event, which only the page sees.

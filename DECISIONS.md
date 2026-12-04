@@ -3035,10 +3035,10 @@ as two cards, and every block inside is labelled.
 ## The edit form submits the whole dive, because the read is the whole dive
 
 `PATCH /dive` is a partial update, but the edit form sends everything it holds on every save;
-`buildDiveUpdate` does not filter on `dirtyFields`. Trip, DiveSite, GearItem, GearSet and
-GearServiceSchedule are hard-deleted, and the `ON DELETE` rules on every referencing FK do the
-cleanup, so a read is the whole truth about the dive and echoing it back says exactly what the dive
-holds.
+`buildDiveUpdate` does not filter on `dirtyFields`. Dive, Certification, GearServiceRecord, Trip,
+DiveSite, GearItem, GearSet and GearServiceSchedule are hard-deleted, and the `ON DELETE` rules on
+every referencing FK do the cleanup, so a read is the whole truth about the dive and echoing it back
+says exactly what the dive holds.
 
 "The diver cleared the trip" and "the client echoed a null it was handed" are the same PATCH on the
 wire; the API cannot tell them apart. That argues not for filtering but for never letting a read
@@ -6192,7 +6192,7 @@ positions, follow the primary recording and move only when the deletion touched 
 The heading becomes "Delete this file and its recording?" where the recording goes; every branch
 mentions the figures; the dialogs mount only while a deletion is pending, or the neutral heading
 would show while closing. `DELETE_DIVE_CONFIRMATION` names the recordings and files a dive delete
-hard-deletes (`erase_dive` → `delete_files_for_dive`) without counting, so both pages agree.
+deletes (`erase_dive` → `delete_dive`) without counting, so both pages agree.
 
 ## A format list in this file outlives the sweep that catches its siblings
 

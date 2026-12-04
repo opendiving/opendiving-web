@@ -303,7 +303,7 @@ describe("DiveMergeAction: the menu item and the suggestion", () => {
     // Nothing else can re-run that read: the dive's uuid is the same string
     // after a merge it survived, and it still has recordings, so a refetched
     // dive is a new object with identical effect dependencies. Left stale, the
-    // dialog goes on offering the dives it just absorbed - soft-deleted, and a
+    // dialog goes on offering the dives it just absorbed - deleted, and a
     // second merge onto one fails - while a dive now within the hour never
     // appears.
     //

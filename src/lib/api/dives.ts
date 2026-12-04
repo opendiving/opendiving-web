@@ -847,9 +847,9 @@ export interface DiveMergeResult {
   // The surviving dive, read back whole - its recordings, cylinders and figures
   // as merged. Always the earliest of the dives merged.
   dive: Dive;
-  // The dives merged away, in the order they were absorbed. Each is
-  // soft-deleted and **not recoverable through the API**, so nothing should
-  // keep navigating to one.
+  // The dives merged away, in the order they were absorbed. Each is deleted
+  // and a read of its uuid answers 404, so nothing should keep navigating to
+  // one.
   removed_dive_uuids: string[];
 }
 
@@ -1857,8 +1857,8 @@ export const divesAPI = {
    *
    * The uuids are symmetric inputs: which survives is the server's answer (the
    * earliest dive), not the caller's, and the response says which it was. The
-   * others are soft-deleted and **not recoverable through the API**, so
-   * anything holding one of `removed_dive_uuids` must stop pointing at it.
+   * others are deleted and a read of their uuids answers 404, so anything
+   * holding one of `removed_dive_uuids` must stop pointing at it.
    */
   async mergeDives(diveUuids: string[]): Promise<DiveMergeResult> {
     const response = await apiClient.post<DiveMergeResult>("/dives/merge", {

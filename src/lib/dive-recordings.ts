@@ -363,13 +363,12 @@ const DIVE_IS_UNTOUCHED =
  * The confirmation before deleting a whole dive, shared by the list page and the
  * detail page — the case `DIVE_IS_UNTOUCHED` exists to rule out.
  *
- * **It names the files because they are the only part of this that is genuinely
- * gone.** The dive row is soft-deleted, but `delete_files_for_dive` hard-deletes
- * every recording of it, and the cascade takes their profiles and their files
- * with them and unlinks the stored blobs (`erase_dive` in the API's
- * `api/v1/dives.py`). So "This action cannot be undone", which is all this used
- * to say, was attached to the reversible half of the action while the
- * irreversible half went unmentioned.
+ * **It names the files because they are the part a diver may not think of.**
+ * Deleting a dive is final: the row goes, the cascade takes its recordings,
+ * their profiles and their files, and the stored blobs are unlinked
+ * (`delete_dive` in the API's `services/dive_files.py`). A diver deleting a dive
+ * thinks of what they typed on it; the files they imported are what they may
+ * still want, and downloading them first is the only way to keep them.
  *
  * **It carries no counts, and that is what lets both pages say it.** The detail
  * page holds `dive.recordings` and could say how many recordings and files go;

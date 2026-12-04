@@ -343,7 +343,7 @@ export const speciesAPI = {
    * matches any name the species goes by, the same way the catalog search does.
    *
    * Counts live dives only, so `total_count` equals the `species_seen` on
-   * `getDiveStats()` for the same account, and soft-deleting the only dive that
+   * `getDiveStats()` for the same account, and deleting the only dive that
    * recorded a species drops it from both.
    *
    * `diveSiteUuid` keeps the species sighted on dives naming that site at any

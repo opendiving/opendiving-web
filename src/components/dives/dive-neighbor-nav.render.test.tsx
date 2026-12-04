@@ -235,7 +235,7 @@ describe("DiveNeighborNav", () => {
   });
 
   it("re-reads when the page bumps its reload token, with the uuid unchanged", async () => {
-    // A merge this dive survived soft-deletes the dive it absorbed, and the
+    // A merge this dive survived deletes the dive it absorbed, and the
     // absorbed dive is one of the two this pager is pointing at - but the uuid
     // on screen does not change, so nothing about the dive can tell this
     // component to look again. Without the token the left arrow stays live and
