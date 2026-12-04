@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { DiveFileInfo, DiveProfileInfo, Recording } from "@/lib/api/dives";
 import {
   canMergeDive,
+  clockAheadLabel,
+  clockAheadPhrase,
   deleteFileConfirmation,
   deleteRecordingConfirmation,
   diveFileRows,
@@ -32,7 +34,7 @@ function file(overrides: Partial<DiveFileInfo> = {}): DiveFileInfo {
 }
 
 function recording(overrides: Partial<Recording> = {}): Recording {
-  return { uuid: "r1", ordinal: 0, files: [], ...overrides };
+  return { uuid: "r1", ordinal: 0, clock_ahead: 0, files: [], ...overrides };
 }
 
 function profileInfo(
@@ -302,6 +304,24 @@ describe("recordingLabel", () => {
   it("counts from one, because ordinals are the API's and not the diver's", () => {
     expect(recordingLabel(recording({ ordinal: 0 }))).toBe("Recording 1");
     expect(recordingLabel(recording({ ordinal: 1 }))).toBe("Recording 2");
+  });
+});
+
+describe("clockAheadLabel and clockAheadPhrase", () => {
+  it("says how far ahead or behind, in whole minutes, hours and days", () => {
+    expect(clockAheadLabel(3600)).toBe("1 hour ahead");
+    expect(clockAheadLabel(-45 * 60)).toBe("45 minutes behind");
+    expect(clockAheadLabel(3 * 86_400)).toBe("3 days ahead");
+    expect(clockAheadLabel(((3 * 24 + 2) * 60 + 7) * 60 + 12)).toBe(
+      "3 days, 2 hours and 7 minutes ahead",
+    );
+    expect(clockAheadLabel(-(2 * 3600 + 29))).toBe("2 hours behind");
+    expect(clockAheadPhrase(3600)).toBe("clock 1 hour ahead");
+  });
+
+  it("says nothing of a clock at the dive's time", () => {
+    expect(clockAheadLabel(0)).toBeNull();
+    expect(clockAheadPhrase(0)).toBeNull();
   });
 });
 

@@ -14,7 +14,14 @@ function recording(
   readouts: RecordingReadouts,
   overrides: Partial<Recording> = {},
 ): Recording {
-  return { uuid: "r0", ordinal: 0, files: [], ...readouts, ...overrides };
+  return {
+    uuid: "r0",
+    ordinal: 0,
+    clock_ahead: 0,
+    files: [],
+    ...readouts,
+    ...overrides,
+  };
 }
 
 // A dive whose one recording - the primary - carries `readouts`.

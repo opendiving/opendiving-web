@@ -146,6 +146,19 @@ describe("describeImportChange", () => {
     ).toMatchObject({ label: "Recording 1: Device", after: "Perdix 3" });
   });
 
+  it("says how far a recording's clock moved from the dive's time", () => {
+    expect(describe_("recordings/1/clock_ahead", 0, 3600)).toEqual({
+      kind: "value",
+      label: "Recording 2: Clock",
+      before: "At the dive's time",
+      after: "1 hour ahead",
+    });
+    expect(describe_("recordings/1/clock_ahead", 3600, -2700)).toMatchObject({
+      before: "1 hour ahead",
+      after: "45 minutes behind",
+    });
+  });
+
   it("shows a member it has no label for by its path, never hiding it", () => {
     expect(describe_("gas_use/sac", 12.5, { rate: 13 })).toEqual({
       kind: "value",

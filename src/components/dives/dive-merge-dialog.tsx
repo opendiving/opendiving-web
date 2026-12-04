@@ -28,11 +28,13 @@ import {
   mergeConsequences,
   mergeFigures,
   mergeLanes,
+  mergeListDay,
   mergeRowDay,
   mergeRowDevice,
   surfaceTimeLabel,
   toggleMergeRow,
 } from "@/lib/dive-merge";
+import { clockAheadPhrase } from "@/lib/dive-recordings";
 import { formatDepth, type UnitSelection } from "@/lib/units";
 import { useUnits } from "@/hooks/useUnits";
 import { cn } from "@/lib/utils";
@@ -59,11 +61,18 @@ function rowFigures(row: DiveMergeCandidate, units: UnitSelection): string {
   return figures.join(" · ");
 }
 
+// How far a row's clock is from this dive's, where the API placed it by its
+// depth line: its start beside it stays on its own clock.
+function rowClock(row: DiveMergeCandidate): string {
+  const clock = clockAheadPhrase(row.clock_ahead);
+  return clock ? ` · ${clock}` : "";
+}
+
 // The checkbox's one accessible name: number, start, time in the water and
 // depth. The date is in it whatever the row shows, since the visible heading
 // that supplies it is not part of the row.
 function rowName(row: DiveMergeCandidate, units: UnitSelection): string {
-  return `#${row.dive_number}, ${formatDiveDateTime(row.start_time)}, ${rowFigures(row, units)}`;
+  return `#${row.dive_number}, ${formatDiveDateTime(row.start_time)}, ${rowFigures(row, units)}${rowClock(row)}`;
 }
 
 /**
@@ -118,7 +127,7 @@ function MergeDialogBody({
   const count = checked.length;
   const survivor = checked[0];
   const labelRows = hasSeveralDevices(rows);
-  const firstDay = mergeRowDay(rows[0]);
+  const listDay = mergeListDay(rows);
 
   return (
     <>
@@ -134,7 +143,7 @@ function MergeDialogBody({
 
       <div className="min-h-36 shrink overflow-y-auto">
         <p className="mb-1 text-xs font-medium text-muted-foreground">
-          {firstDay}
+          {listDay}
         </p>
         <ul aria-label="Dives to merge">
           {rows.map((row, index) => {
@@ -184,7 +193,7 @@ function MergeDialogBody({
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-medium">#{row.dive_number}</span>
-                      <span>{day === firstDay ? time : `${day}, ${time}`}</span>
+                      <span>{day === listDay ? time : `${day}, ${time}`}</span>
                       {isCurrent && (
                         <span className="text-xs font-medium text-muted-foreground">
                           This dive
@@ -194,6 +203,7 @@ function MergeDialogBody({
                     <span className="block text-xs text-muted-foreground">
                       {rowFigures(row, units)}
                       {labelRows && ` · ${mergeRowDevice(row)}`}
+                      {rowClock(row)}
                     </span>
                   </span>
                 </label>

@@ -830,10 +830,16 @@ export interface Recording extends RecordingReadouts {
   started_at?: string | null;
   // Where this recording's own 0 lies on one time axis the dive's recordings
   // share, in milliseconds from the earliest of them - the API places them by
-  // their clocks. Null where it cannot be placed (no samples, no start, or a
-  // start too far from the others'), and absent from an older API: either way
-  // the recording is charted on its own axis.
+  // their clocks, each less its `clock_ahead`. Null where it cannot be placed
+  // (no samples, no start, or a start too far from the others'), and absent
+  // from an older API: either way the recording is charted on its own axis.
   start_on_dive_axis?: number | null;
+  // Seconds this computer's clock read ahead of the dive's time, negative where
+  // it read behind, as the dive's depth lines put it: 0 on the recording the
+  // dive's time comes from and wherever the clocks are under 7.5 minutes apart.
+  // `started_at` is the clock as the computer read it; `start_on_dive_axis`
+  // already takes this away.
+  clock_ahead: number;
   // In attach order.
   files: DiveFileInfo[];
   // Summary of this recording's samples, or absent when it has none. The series
@@ -1368,6 +1374,11 @@ export interface DiveMergeCandidate extends DiveNeighbor {
   // not the dive's editable `start_time` and `submerged_time`.
   start_on_axis: number;
   end_on_axis: number;
+  // Seconds this dive's clock read ahead of the asked dive's, negative where it
+  // read behind. Not 0 only on a row the API placed by its depth line - another
+  // computer's record of the asked dive - which `start_on_axis` already lays
+  // over it; `start_time` stays on this dive's own clock.
+  clock_ahead: number;
   // The device of the recording the outline is drawn from, as on a `getDives`
   // row; null where its files named none.
   device: RecordingDevice | null;

@@ -44,6 +44,7 @@ const storedDive: Dive = {
     {
       uuid: "r1",
       ordinal: 0,
+      clock_ahead: 0,
       files: [
         {
           uuid: "f1",

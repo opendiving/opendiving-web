@@ -55,6 +55,7 @@ function recorded(): Recording[] {
     {
       uuid: "r1",
       ordinal: 0,
+      clock_ahead: 0,
       files: [],
       profile: {
         uuid: "p1",

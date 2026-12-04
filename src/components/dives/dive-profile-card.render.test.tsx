@@ -67,7 +67,7 @@ function profileInfo(uuid: string) {
 }
 
 function recording(overrides: Partial<Recording> = {}): Recording {
-  return { uuid: "r1", ordinal: 0, files: [], ...overrides };
+  return { uuid: "r1", ordinal: 0, clock_ahead: 0, files: [], ...overrides };
 }
 
 const twoComputers = dive({

@@ -8,6 +8,7 @@ import {
   mergeConsequences,
   mergeFigures,
   mergeLanes,
+  mergeListDay,
   suggestionHeading,
   surfaceTimeLabel,
   toggleMergeRow,
@@ -29,6 +30,7 @@ function row(
     surface_time_before: index === 0 ? null : 120,
     start_on_axis: index * 10 * MINUTE,
     end_on_axis: (index * 10 + 5) * MINUTE,
+    clock_ahead: 0,
     device: { brand: "Suunto", model: "Ocean" },
     depth_outline: null,
     ...overrides,
@@ -84,6 +86,35 @@ describe("clockOnMergeAxis", () => {
     ];
     expect(clockOnMergeAxis(rows, 0)).toBe("10:41");
     expect(clockOnMergeAxis(rows, 50 * MINUTE)).toBe("11:31");
+  });
+
+  it("reads it on the asked dive's clock where a row of another clock starts it", () => {
+    // A row the API placed by its depth line keeps its own start, an hour
+    // ahead; the axis it starts still tells the asked dive's time.
+    const rows = [
+      row(0, {
+        start_time: "2026-12-03T11:41:00+02:00",
+        clock_ahead: 3600,
+        start_on_axis: 0,
+      }),
+      row(1, {
+        start_time: "2026-12-03T10:42:00+02:00",
+        start_on_axis: MINUTE,
+      }),
+    ];
+    expect(clockOnMergeAxis(rows, 0)).toBe("10:41");
+    expect(clockOnMergeAxis(rows, 50 * MINUTE)).toBe("11:31");
+  });
+});
+
+describe("mergeListDay", () => {
+  it("is the day of the first row on the asked dive's clock", () => {
+    const rows = [
+      row(0, { start_time: "2026-12-06T11:41:00+02:00", clock_ahead: 266_400 }),
+      row(1, { start_time: "2026-12-03T10:42:00+02:00" }),
+    ];
+    expect(mergeListDay(rows)).toBe("Dec 3, 2026");
+    expect(mergeListDay(rows.slice(1))).toBe("Dec 3, 2026");
   });
 });
 

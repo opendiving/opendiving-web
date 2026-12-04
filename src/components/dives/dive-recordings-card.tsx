@@ -24,6 +24,7 @@ import {
   UNREAD_FILE_PARSER_KEY,
 } from "@/lib/api/logbook-import";
 import {
+  clockAheadPhrase,
   deleteRecordingConfirmation,
   diveRecordings,
   noFileKeptSentence,
@@ -198,6 +199,13 @@ export function DiveRecordingsCard({
               recording.started_at && recording.started_at !== dive.start_time
                 ? formatDiveTimeOnly(recording.started_at)
                 : null;
+            // Its start is the clock as the computer read it, so a clock the
+            // dive's depth lines put off the dive's time says how far beside it.
+            const clock = clockAheadPhrase(recording.clock_ahead);
+            const startLine = [ownStart && `Started ${ownStart}`, clock]
+              .filter(Boolean)
+              .join(" · ")
+              .replace(/^c/, "C");
 
             return (
               <div
@@ -231,9 +239,12 @@ export function DiveRecordingsCard({
                       {readouts}
                     </div>
                   )}
-                  {ownStart && (
-                    <div className="text-sm text-muted-foreground">
-                      Started {ownStart}
+                  {startLine && (
+                    <div
+                      data-testid="dive-recording-start"
+                      className="text-sm text-muted-foreground"
+                    >
+                      {startLine}
                     </div>
                   )}
                   {recording.device?.firmware && (

@@ -47,9 +47,10 @@ export function toggleMergeRow(
 }
 
 /**
- * The wall-clock time at `ms` on the rows' shared axis, "10:41". The axis
- * counts from the earliest span among `rows`, so its own dive's start pins it to
- * a clock; read in the dive's own zone, as `formatDiveTimeOnly` reads a start.
+ * The wall-clock time at `ms` on the rows' shared axis, "10:41", on the clock of
+ * the dive asked about. The axis counts from the earliest span among `rows`, so
+ * its own dive's start, less how far that dive's clock read ahead, pins it to a
+ * clock; read in the dive's own zone, as `formatDiveTimeOnly` reads a start.
  */
 export function clockOnMergeAxis(
   rows: DiveMergeCandidate[],
@@ -59,7 +60,10 @@ export function clockOnMergeAxis(
     row.start_on_axis < earliest.start_on_axis ? row : earliest,
   );
   return new Date(
-    diveWallClockTime(anchor.start_time) + ms - anchor.start_on_axis,
+    diveWallClockTime(anchor.start_time) -
+      anchor.clock_ahead * 1000 +
+      ms -
+      anchor.start_on_axis,
   ).toLocaleTimeString("en-US", {
     hour12: false,
     hour: "2-digit",
@@ -86,6 +90,15 @@ export function mergeRowDay(row: DiveMergeCandidate): string {
     month: "short",
     day: "numeric",
   });
+}
+
+/**
+ * The day the list is headed with: that of its first row on the clock of the
+ * dive asked about, so a row the API placed by its depth line, whose own clock
+ * may be days off, prints its date beside it rather than heading the list.
+ */
+export function mergeListDay(rows: DiveMergeCandidate[]): string {
+  return mergeRowDay(rows.find((row) => row.clock_ahead === 0) ?? rows[0]);
 }
 
 /** "4min at the surface", or "Less than a minute at the surface". */

@@ -28,7 +28,7 @@ function file(overrides: Partial<DiveFileInfo> = {}): DiveFileInfo {
 }
 
 function recording(overrides: Partial<Recording> = {}): Recording {
-  return { uuid: "r1", ordinal: 0, files: [], ...overrides };
+  return { uuid: "r1", ordinal: 0, clock_ahead: 0, files: [], ...overrides };
 }
 
 function pending(overrides: Partial<PendingDiveFile> = {}): PendingDiveFile {

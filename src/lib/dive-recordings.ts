@@ -6,6 +6,7 @@ import type {
   RecordingDevice,
 } from "./api/dives";
 import { importSourceLabel } from "./api/logbook-import";
+import { countNoun } from "./format";
 
 /**
  * What to call a recording whose source named no computer at all.
@@ -301,6 +302,40 @@ export function owedDeco(dive: Dive): boolean {
  */
 export function recordingLabel(recording: Recording): string {
   return `Recording ${recording.ordinal + 1}`;
+}
+
+const DAY_MINUTES = 24 * 60;
+
+/**
+ * How far a clock was from the dive's, from a `clock_ahead` in seconds:
+ * "1 hour ahead", "45 minutes behind", "3 days, 2 hours and 7 minutes ahead".
+ * Whole minutes, never seconds; `null` where that rounds to none.
+ */
+export function clockAheadLabel(seconds: number): string | null {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (minutes === 0) return null;
+  const parts = [
+    [Math.floor(minutes / DAY_MINUTES), "day"],
+    [Math.floor((minutes % DAY_MINUTES) / 60), "hour"],
+    [minutes % 60, "minute"],
+  ] as const;
+  const words = parts
+    .filter(([count]) => count > 0)
+    .map(([count, noun]) => countNoun(count, noun));
+  const amount =
+    words.length > 1
+      ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`
+      : words[0];
+  return `${amount} ${seconds > 0 ? "ahead" : "behind"}`;
+}
+
+/**
+ * The line a recording or a merge row gives its clock, "clock 1 hour ahead", or
+ * `null` on a clock the API left at the dive's time.
+ */
+export function clockAheadPhrase(seconds: number): string | null {
+  const label = clockAheadLabel(seconds);
+  return label && `clock ${label}`;
 }
 
 /**

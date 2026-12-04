@@ -46,7 +46,7 @@ vi.mock("next/navigation", () => ({
 const { divesAPI } = await import("@/lib/api/dives");
 
 function recording(overrides: Partial<Recording> = {}): Recording {
-  return { uuid: "r1", ordinal: 0, files: [], ...overrides };
+  return { uuid: "r1", ordinal: 0, clock_ahead: 0, files: [], ...overrides };
 }
 
 const MINUTE = 60_000;
@@ -81,6 +81,7 @@ function row(
     surface_time_before: index === 0 ? null : surface * 60,
     start_on_axis: start,
     end_on_axis: start + minutes * MINUTE,
+    clock_ahead: 0,
     device: { brand: "Shearwater", model: "Perdix 2" },
     depth_outline: { span: minutes * MINUTE, values: [100, depth * 100, 100] },
     ...overrides,
@@ -450,6 +451,47 @@ describe("DiveMergeAction: the dialog's list", () => {
     const list = within(dialog).getByRole("list", { name: "Dives to merge" });
     expect(within(list).getByText("Dec 4, 2026, 00:05")).toBeVisible();
     expect(within(list).getByText("23:50")).toBeVisible();
+  });
+
+  it("says how far a row placed by its depth line has its clock, on this dive's clock", async () => {
+    // Another computer's record of this dive, its clock three days and an hour
+    // ahead: laid over this dive on the axis, its own start on its own clock.
+    vi.mocked(divesAPI.getDiveMergeCandidates).mockResolvedValue({
+      dives: [
+        row(2, {
+          uuid: "d300",
+          dive_number: 300,
+          start_time: "2026-12-06T11:54:20+02:00",
+          clock_ahead: (3 * 24 * 60 + 60) * 60 + 20,
+          device: { brand: "Suunto", model: "Ocean" },
+        }),
+        row(2, { surface_time_before: 0 }),
+      ],
+      merge_suggested: true,
+    });
+    renderAction();
+
+    expect(
+      await screen.findByText("2 dives between 10:54 and 11:03."),
+    ).toBeVisible();
+    const dialog = await openDialog();
+    const list = within(dialog).getByRole("list", { name: "Dives to merge" });
+    expect(within(dialog).getByText("Dec 3, 2026")).toBeVisible();
+    expect(within(list).getByText("Dec 6, 2026, 11:54")).toBeVisible();
+    expect(within(list).getByText("10:54")).toBeVisible();
+    expect(
+      within(list).getByText(
+        "9min · 8 m · Suunto Ocean · clock 3 days and 1 hour ahead",
+      ),
+    ).toBeVisible();
+    expect(
+      within(list).getByText("9min · 8 m · Shearwater Perdix 2"),
+    ).toBeVisible();
+    expect(
+      within(dialog).getByRole("img", {
+        name: "The checked dives on one time axis, 10:54 to 11:03",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("labels each row with its computer where they differ", async () => {

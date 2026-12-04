@@ -24,6 +24,7 @@ import {
 } from "@/lib/dive-mixtures";
 import { PROFILE_CHANNELS } from "@/lib/dive-profile";
 import {
+  clockAheadLabel,
   decoModelLabel,
   MODE_LABELS,
   recordingDeviceLabel,
@@ -165,6 +166,12 @@ const RECORDING_MEMBERS: Record<string, Member> = {
   mode: { label: "Mode", format: worded(MODE_LABELS) },
   salinity: { label: "Salinity", format: worded(SALINITY_LABELS) },
   started_at: { label: "Start", format: when },
+  clock_ahead: {
+    label: "Clock",
+    format: measured(
+      (seconds) => clockAheadLabel(seconds) ?? "At the dive's time",
+    ),
+  },
   cns_start: { label: "CNS at the start", format: percent },
   cns_end: { label: "CNS at the end", format: percent },
   otu_start: { label: "OTU at the start", format: plain },

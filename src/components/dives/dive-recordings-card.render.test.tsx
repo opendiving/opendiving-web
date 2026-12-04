@@ -45,7 +45,7 @@ function file(overrides: Partial<DiveFileInfo> = {}): DiveFileInfo {
 }
 
 function recording(overrides: Partial<Recording> = {}): Recording {
-  return { uuid: "r1", ordinal: 0, files: [], ...overrides };
+  return { uuid: "r1", ordinal: 0, clock_ahead: 0, files: [], ...overrides };
 }
 
 function profileInfo(
@@ -283,6 +283,36 @@ describe("DiveRecordingsCard", () => {
       />,
     );
     expect(screen.getByText(/^Started /)).toBeVisible();
+  });
+
+  it("says beside a recording's start how far its clock was from the dive's", () => {
+    render(
+      <DiveRecordingsCard
+        dive={dive({
+          recordings: [
+            recording({
+              uuid: "a",
+              ordinal: 0,
+              started_at: "2026-09-08T15:18:10",
+              files: [file()],
+            }),
+            recording({
+              uuid: "b",
+              ordinal: 1,
+              started_at: "2026-09-08T16:18:40",
+              clock_ahead: 3600,
+              files: [file({ uuid: "f2" })],
+            }),
+          ],
+        })}
+        onChanged={vi.fn()}
+      />,
+    );
+    const lines = screen
+      .getAllByTestId("dive-recording")
+      .map((block) => within(block).queryByTestId("dive-recording-start"));
+    expect(lines[0]).toBeNull();
+    expect(lines[1]).toHaveTextContent(/^Started \S+ · clock 1 hour ahead$/);
   });
 
   it("labels a stored file's format as logbook import labels it", () => {

@@ -228,6 +228,7 @@ function recording(overrides: Partial<Recording> = {}): Recording {
   return {
     uuid: "recording-1",
     ordinal: 0,
+    clock_ahead: 0,
     device: { model: "Perdix 3" },
     files: [],
     ...overrides,

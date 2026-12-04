@@ -118,6 +118,7 @@ describe("DiveHero", () => {
             {
               uuid: "rec-1",
               ordinal: 0,
+              clock_ahead: 0,
               files: [],
               profile: {
                 uuid: "p1",
@@ -143,8 +144,8 @@ describe("DiveHero", () => {
         back={BACK}
         dive={dive({
           recordings: [
-            { uuid: "rec-1", ordinal: 0, files: [] },
-            { uuid: "rec-2", ordinal: 1, files: [] },
+            { uuid: "rec-1", ordinal: 0, clock_ahead: 0, files: [] },
+            { uuid: "rec-2", ordinal: 1, clock_ahead: 0, files: [] },
           ],
         })}
       />,
