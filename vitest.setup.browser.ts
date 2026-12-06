@@ -12,7 +12,7 @@ import { afterEach } from "vitest";
 // at the root, where projects would inherit it.
 //
 // What is left is the part that is about the test runner rather than about the
-// environment: jest-dom's matchers, cleanup between tests, and the one shim
+// environment: jest-dom's matchers, cleanup between tests, and the two shims
 // below.
 //
 // **`process` has to exist before any component importing `next/link` does.**
@@ -30,5 +30,17 @@ import { afterEach } from "vitest";
 // every value Next looks for here is optional, and supplying real ones would be
 // inventing build configuration a test has no business deciding.
 globalThis.process ??= { env: {} } as NodeJS.Process;
+
+// **No test document takes the browser window fullscreen.** Fullscreen is a
+// state of the window, which every file a session runs shares, so it outlives
+// the file that asked for it. Chromium refuses to resize a fullscreen window
+// ("restore it to normal state first"), Vitest's orchestrator does not catch
+// the refusal, and every later `page.viewport()` in that session waits until
+// its test times out. Whether a request is granted depends on a user
+// activation left over from elsewhere, since `fireEvent` gives none, so a test
+// asking for it would take one path or the other by chance; refused, it takes
+// the one a browser denying fullscreen takes, which `useFullscreen` handles.
+Element.prototype.requestFullscreen = () =>
+  Promise.reject(new TypeError("Fullscreen is refused in the browser lane"));
 
 afterEach(cleanup);
