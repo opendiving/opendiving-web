@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Control, FieldValues, Path, useWatch } from "react-hook-form";
 import {
   ArrowDownToLine,
@@ -21,6 +21,7 @@ import {
   Wind,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import type { GeoPoint } from "@/lib/geo-distance";
 import { Textarea } from "@/components/ui/textarea";
 import { DiveStartTimeField } from "@/components/dives/dive-start-time-field";
 import {
@@ -269,6 +270,9 @@ export function DiveFormFields<TFieldValues extends DiveFormValues>({
   });
   const until: string | undefined = startTime || undefined;
   const roster = useDiveRoster(tripUuid, courseUuid);
+  // The first site's position as the sites field holds it, for the dive-center
+  // picker's listings: those near the dive come first.
+  const [sitePosition, setSitePosition] = useState<GeoPoint | null>(null);
   const section = (group: DiveFormFieldGroup, children: ReactNode) => {
     if (only) {
       return group === only && <div className="space-y-6">{children}</div>;
@@ -356,6 +360,11 @@ export function DiveFormFields<TFieldValues extends DiveFormValues>({
                           until={until}
                           pinnedUuids={roster.contacts}
                           initialRoles={DIVE_CENTER}
+                          // A hidden sites field reports nothing, and its last
+                          // report would outlive it.
+                          position={
+                            isVisible("dive_site_uuids") ? sitePosition : null
+                          }
                           placeholder="Select a dive center..."
                           addNewLabel="Add dive center..."
                         />
@@ -384,6 +393,7 @@ export function DiveFormFields<TFieldValues extends DiveFormValues>({
                           until={until}
                           diveFix={diveFix}
                           tripUuid={tripUuid}
+                          onPrimaryPositionChange={setSitePosition}
                         />
                       }
                     />

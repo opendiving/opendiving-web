@@ -619,6 +619,11 @@ function TripPartRow({
           // Ranked by last use on a dive at or before this part's own start.
           until={part.start_date || undefined}
           initialRoles={ACCOMMODATION}
+          position={
+            location?.latitude != null && location.longitude != null
+              ? { latitude: location.latitude, longitude: location.longitude }
+              : null
+          }
           placeholder="Select accommodation..."
           addNewLabel="Add accommodation..."
           disabled={disabled}

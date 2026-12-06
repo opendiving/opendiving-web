@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import PrivacyPage from "./page";
 import { PROJECT_OPERATOR } from "@/lib/operator";
 
@@ -598,7 +598,29 @@ describe.each([
 
     expect(
       screen.getByText(/The dive centers, schools, shops/).closest("li"),
-    ).toHaveTextContent(/postal address, where it is on a map and your notes/);
+    ).toHaveTextContent(
+      /postal address, where it is on a map, its entry in OpenStreetMap where you chose it from a listing, and your notes/,
+    );
+  });
+
+  // The listings are matched on this server, and taken out on request by the
+  // project that builds them, which no operator has to act on.
+  it("says the listings are held here, what is typed goes nowhere, and who takes one out", async () => {
+    await renderPage({ google });
+
+    const paragraph = screen.getByText(/The third is the listings/);
+    expect(paragraph).toHaveTextContent(
+      /what you type is sent to nobody, OpenStreetMap included/,
+    );
+    expect(paragraph).toHaveTextContent(
+      /whoever runs this copy has nothing to do/,
+    );
+    expect(
+      within(paragraph).getByRole("link", { name: /support page/ }),
+    ).toHaveAttribute("href", "https://opendiving.app/support");
+    expect(
+      screen.getByText(/Three things every account on this copy/),
+    ).toBeVisible();
   });
 
   // §6.3 had no pin at all until the invitation email became its fourth

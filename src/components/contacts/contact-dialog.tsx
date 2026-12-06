@@ -22,10 +22,14 @@ import {
   CONTACT_ROLES,
   CONTACT_ROLE_LABELS,
   type Contact,
+  type ContactListing,
   type ContactRole,
 } from "@/lib/api/contacts";
+import type { ExternalId } from "@/lib/api/dive-sites";
 import { formatContactAddress } from "@/lib/contact";
-import { getApiDuplicateError, getApiErrorMessage } from "@/lib/api/error";
+import { sameExternalId } from "@/lib/external-ids";
+import type { GeoPoint } from "@/lib/geo-distance";
+import { getApiErrorMessage } from "@/lib/api/error";
 import { dialogFormSubmit } from "@/lib/dialog-form";
 import { cn } from "@/lib/utils";
 import {
@@ -50,6 +54,8 @@ import { Button } from "@/components/ui/button";
 import { DialogSubmitButton } from "@/components/ui/dialog-submit-button";
 import { LinksFormField } from "@/components/ui/links-field";
 import { ContactPositionField } from "@/components/contacts/contact-position-field";
+import { ContactNameField } from "@/components/contacts/contact-name-field";
+import { ExternalIdsField } from "@/components/sites/external-ids-field";
 
 interface ContactDialogProps {
   open: boolean;
@@ -65,6 +71,16 @@ interface ContactDialogProps {
   // course's is a school, a trip part's a place to stay. A suggestion only: the
   // row means what the diver leaves ticked. Ignored when editing.
   initialRoles?: readonly ContactRole[];
+  // Where the host's record is, for the name field's listings when the form
+  // holds no position of its own.
+  position?: GeoPoint | null;
+}
+
+function sameEntries(first: ExternalId[], second: ExternalId[]): boolean {
+  return (
+    first.length === second.length &&
+    first.every((entry, index) => sameExternalId(entry, second[index]))
+  );
 }
 
 // The address's parts in the order a postal address is written, with the label
@@ -91,6 +107,7 @@ export function ContactDialog({
   onSaved,
   initialName,
   initialRoles,
+  position,
 }: ContactDialogProps) {
   const [apiError, setApiError, handleOpenChange] = useDialogApiError(
     open,
@@ -110,10 +127,26 @@ export function ContactDialog({
       latitude: "",
       longitude: "",
       notes: "",
+      external_ids: [],
     },
   });
 
   const address = useWatch({ control: form.control, name: "address" });
+  const [formLatitude, formLongitude] = useWatch({
+    control: form.control,
+    name: ["latitude", "longitude"],
+  });
+  const ownLatitude = parseFormCoordinate(formLatitude);
+  const ownLongitude = parseFormCoordinate(formLongitude);
+  // The form's own pin when it has a whole one, as a listing near the contact is
+  // the likelier one; otherwise the host's.
+  const searchPosition =
+    ownLatitude !== null &&
+    ownLongitude !== null &&
+    Math.abs(ownLatitude) <= 90 &&
+    Math.abs(ownLongitude) <= 180
+      ? { latitude: ownLatitude, longitude: ownLongitude }
+      : position;
   const addressSummary = formatContactAddress(address);
 
   // Compared by value: a host passing `["school"]` inline hands over a new array
@@ -123,7 +156,7 @@ export function ContactDialog({
 
   // Reload the form whenever the dialog opens, so it shows the contact being
   // edited rather than whatever the previous invocation left behind.
-  const { reset, setError, setFocus } = form;
+  const { reset, setValue } = form;
   useEffectOnChange(() => {
     if (!open) return;
     reset({
@@ -140,9 +173,34 @@ export function ContactDialog({
       latitude: formatCoordinateForForm(contact?.latitude),
       longitude: formatCoordinateForForm(contact?.longitude),
       notes: contact?.notes ?? "",
+      external_ids: contact?.external_ids ?? [],
     });
     // Same deliberate reset-on-open pattern as `course-dialog.tsx`.
   }, [open, contact, initialName, initialRolesKey, reset]);
+
+  // A pick replaces each member the listing carries, whatever the form held, and
+  // leaves alone the ones it does not - a phone the diver typed survives a listing
+  // with none. An address and a position are one member each, replaced whole, so
+  // one business's street never sits in another's town. The notes are the
+  // diver's. The host's suggested roles stay ticked beside the listing's.
+  const fillFromListing = (listing: ContactListing) => {
+    const set = <K extends keyof ContactInput>(
+      key: K,
+      value: ContactInput[K],
+    ) => setValue(key as never, value as never, { shouldDirty: true });
+    set("name", listing.name);
+    if (listing.roles.length > 0) {
+      set("roles", [...new Set([...listing.roles, ...(initialRoles ?? [])])]);
+    }
+    if (listing.phone) set("phone", listing.phone);
+    if (listing.email) set("email", listing.email);
+    if (listing.links?.length) set("links", linksToForm(listing.links));
+    if (listing.address) set("address", contactAddressToForm(listing.address));
+    set("latitude", formatCoordinateForForm(listing.latitude));
+    set("longitude", formatCoordinateForForm(listing.longitude));
+    if (listing.external_ids?.length) set("external_ids", listing.external_ids);
+    form.clearErrors();
+  };
 
   const onSubmit = async (data: ContactInput) => {
     setApiError(null);
@@ -163,13 +221,25 @@ export function ContactDialog({
       };
 
       if (contact) {
+        // The entries go only when they changed, which only a pick or a removal
+        // does, so an edit never sends a member an API without it would refuse.
+        const entries = sameEntries(
+          data.external_ids,
+          contact.external_ids ?? [],
+        )
+          ? {}
+          : { external_ids: data.external_ids };
         // The API answers a PATCH with a status message only, so the updated
         // contact is assembled here for the caller - with its roles in the
         // vocabulary's order, which is how the API stores them.
-        await contactsAPI.updateContact(contact.uuid, shared);
+        await contactsAPI.updateContact(contact.uuid, {
+          ...shared,
+          ...entries,
+        });
         onSaved({
           ...contact,
           ...shared,
+          ...entries,
           roles: [
             ...CONTACT_ROLES.filter((role) => shared.roles.includes(role)),
             ...shared.roles.filter(
@@ -178,18 +248,18 @@ export function ContactDialog({
           ],
         });
       } else {
-        onSaved(await contactsAPI.createContact(shared));
+        onSaved(
+          await contactsAPI.createContact({
+            ...shared,
+            ...(data.external_ids.length > 0
+              ? { external_ids: data.external_ids }
+              : {}),
+          }),
+        );
       }
 
       onOpenChange(false);
     } catch (error) {
-      // A name already taken is shown on the name, beside what the diver typed.
-      const duplicate = getApiDuplicateError(error);
-      if (duplicate) {
-        setError("name", { message: duplicate });
-        setFocus("name");
-        return;
-      }
       setApiError(
         getApiErrorMessage(
           error,
@@ -223,10 +293,11 @@ export function ContactDialog({
                   <FormLabel>Name *</FormLabel>
                   <FormControl
                     render={
-                      <Input
-                        placeholder="e.g. Blue Ocean Dive Center"
+                      <ContactNameField
                         autoFocus
                         {...field}
+                        position={searchPosition}
+                        onPickListing={fillFromListing}
                       />
                     }
                   />
@@ -348,6 +419,17 @@ export function ContactDialog({
             </div>
 
             <ContactPositionField form={form} />
+
+            <FormField
+              control={form.control}
+              name="external_ids"
+              render={({ field }) => (
+                <ExternalIdsField
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
 
             <FormField
               control={form.control}

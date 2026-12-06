@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { AlertTriangle, GripVertical, MapPinned, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { moveItem, useDragSort } from "@/hooks/useDragSort";
 import { useLookupLabels } from "@/hooks/useLookupLabels";
 import { useUnits } from "@/hooks/useUnits";
 import { diveSiteMismatches } from "@/lib/dive-site-mismatches";
+import type { GeoPoint } from "@/lib/geo-distance";
 import { cn } from "@/lib/utils";
 
 const lookupDiveSites = (uuids: string[]) =>
@@ -37,6 +38,10 @@ export interface DiveSitesFieldProps extends FormControlA11yProps {
   diveFix?: LatLon | null;
   tripUuid?: string | null;
   disabled?: boolean;
+  // Where the primary site is, once its record is at hand: its pin, else its
+  // locality's centre, else null. Read from what the field already holds, never
+  // fetched for.
+  onPrimaryPositionChange?: (position: GeoPoint | null) => void;
 }
 
 // The dive's sites, in the order they were visited - which matters beyond
@@ -54,6 +59,7 @@ export function DiveSitesField({
   diveFix,
   tripUuid,
   disabled,
+  onPrimaryPositionChange,
   // Forwarded to the button that opens the finder - the field's one control the
   // label names. The selected-sites list above it is a `<ul>` of remove buttons,
   // which the label has nothing to say about.
@@ -82,6 +88,21 @@ export function DiveSitesField({
   // wouldn't have landed yet on the render that first sees a selection.
   const labelFor = (uuid: string): DiveSiteSummary | undefined =>
     records[uuid] ?? knownSites?.find((site) => site.uuid === uuid);
+
+  const primary = value.length > 0 ? labelFor(value[0]) : undefined;
+  const primaryPoint =
+    primary?.latitude != null && primary.longitude != null
+      ? primary
+      : primary?.location;
+  const primaryLatitude = primaryPoint?.latitude ?? null;
+  const primaryLongitude = primaryPoint?.longitude ?? null;
+  useEffect(() => {
+    onPrimaryPositionChange?.(
+      primaryLatitude !== null && primaryLongitude !== null
+        ? { latitude: primaryLatitude, longitude: primaryLongitude }
+        : null,
+    );
+  }, [primaryLatitude, primaryLongitude, onPrimaryPositionChange]);
 
   // A site whose read came back empty is one with no pin to open on.
   const opening = useDiveFormFinderOpening({

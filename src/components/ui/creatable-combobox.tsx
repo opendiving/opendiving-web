@@ -66,6 +66,11 @@ export interface ComboboxItem {
   // A badge after the hint, for a row that is a different kind of thing from its
   // neighbours. Cosmetic in the same way.
   badge?: ReactNode;
+  // A row that is taken by a pick of it and by nothing else: typed text spelling
+  // its name selects nothing, and the pick goes to `onPickOnly` rather than
+  // `onChange`. For a row that is not yet a record the field can hold - a listing
+  // a contact is made from.
+  pickOnly?: boolean;
 }
 
 export interface ComboboxSearchResult {
@@ -183,7 +188,8 @@ export function commitAction({
   if (!trimmed) return { type: "clear" };
 
   const exactMatch = availableItems.find(
-    (item) => item.name.toLowerCase() === trimmed.toLowerCase(),
+    (item) =>
+      !item.pickOnly && item.name.toLowerCase() === trimmed.toLowerCase(),
   );
   if (exactMatch) return { type: "select", item: exactMatch };
 
@@ -327,6 +333,13 @@ export interface CreatableComboboxProps extends FormControlA11yProps {
   // Why `onCreate` would be refused this name, or null. A refused name is left in
   // the field to be corrected, with the menu shut and the reason under it.
   validateCreate?: (name: string) => string | null;
+  // Turns a picked `pickOnly` row into the item the field holds, which then goes
+  // to `onChange` as a picked row's would. `{ refusal }` selects nothing and is
+  // shown under the field as a refused name is, the typed text kept. While one is
+  // unanswered every pick is ignored, so a second click makes nothing.
+  onPickOnly?: (
+    item: ComboboxItem,
+  ) => Promise<ComboboxItem | { refusal: string }>;
   placeholder?: string;
   disabled?: boolean;
   // Shown when the menu is empty and nothing has been typed ("No dive sites
@@ -408,6 +421,7 @@ export function CreatableCombobox({
   onTextChange,
   onCreate,
   validateCreate,
+  onPickOnly,
   onAddNew,
   addNewLabel = "Add new...",
   placeholder = "Select or type a new name...",
@@ -577,8 +591,9 @@ export function CreatableCombobox({
   const searchPending = isRemote && searchedQuery !== query;
 
   useEffect(() => {
-    // A refused name stays in the field to be corrected, menu shut or not.
-    if (isOpen || refusal !== null) return;
+    // A refused name stays in the field to be corrected, menu shut or not, and
+    // the text a pick is still being resolved from stays until it answers.
+    if (isOpen || refusal !== null || isSaving) return;
     // Deliberate sync-from-external-value pattern: `inputValue` doubles as both the
     // user's in-progress typed text (while open) and a mirror of the externally
     // selected `value` (once closed/committed), so it can't be purely derived during
@@ -589,7 +604,7 @@ export function CreatableCombobox({
       (lastSelectedRef.current?.id === value ? lastSelectedRef.current : null);
     setInputValue(match ? match.name : "");
     setTyped(false);
-  }, [value, availableItems, selectedItem, isOpen, refusal]);
+  }, [value, availableItems, selectedItem, isOpen, refusal, isSaving]);
 
   // One effect rather than a call beside each `setInputValue`: the field's text
   // is written from six places (typing, a picked row, a blur commit, a create, the
@@ -600,7 +615,8 @@ export function CreatableCombobox({
 
   const findExactMatch = (text: string) =>
     availableItems.find(
-      (item) => item.name.toLowerCase() === text.trim().toLowerCase(),
+      (item) =>
+        !item.pickOnly && item.name.toLowerCase() === text.trim().toLowerCase(),
     );
 
   const filteredItems = visibleItems({
@@ -694,7 +710,46 @@ export function CreatableCombobox({
     onChange(exactMatch?.id);
   };
 
+  // Set synchronously, so a second pick in the same tick sees it too.
+  const resolvingRef = useRef(false);
+
+  const resolvePick = async (item: ComboboxItem) => {
+    resolvingRef.current = true;
+    setIsOpen(false);
+    setActiveIndex(-1);
+    setIsSaving(true);
+    try {
+      const result = await onPickOnly!(item);
+      if ("refusal" in result) {
+        onChange(undefined);
+        setRefusal(result.refusal);
+        return;
+      }
+      lastSelectedRef.current = result;
+      setInputValue(result.name);
+      setTyped(false);
+      onChange(result.id);
+    } catch (error) {
+      // The caller turns a failure it can explain into a refusal; this is one
+      // it could not.
+      console.error("Failed to resolve a picked item:", error);
+      onChange(undefined);
+    } finally {
+      resolvingRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
   const handleSelect = (item: ComboboxItem) => {
+    if (resolvingRef.current) return;
+    if (item.pickOnly && onPickOnly) {
+      if (sheet) {
+        pickedRef.current = true;
+        inputRef.current?.blur();
+      }
+      resolvePick(item);
+      return;
+    }
     onChange(item.id);
     setActiveIndex(-1);
     setTyped(false);

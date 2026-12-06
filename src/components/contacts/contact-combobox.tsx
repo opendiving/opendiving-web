@@ -2,18 +2,24 @@
 
 import { useCallback, useRef, useState } from "react";
 import {
+  ComboboxItem,
   ComboboxSearchResult,
   CreatableCombobox,
 } from "@/components/ui/creatable-combobox";
 import type { FormControlA11yProps } from "@/components/ui/form";
 import {
   contactsAPI,
+  listingToContactCreate,
   type Contact,
+  type ContactListing,
   type ContactLookupItem,
   type ContactRole,
 } from "@/lib/api/contacts";
+import { getApiErrorMessage } from "@/lib/api/error";
 import { formatContactPlace } from "@/lib/contact";
+import type { GeoPoint } from "@/lib/geo-distance";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
+import { listingCredits, listingRow } from "@/components/contacts/listing-rows";
 import { readEach, useLookupLabels } from "@/hooks/useLookupLabels";
 
 // How many contacts the dropdown asks for at a time. Enough to scroll through
@@ -39,6 +45,9 @@ export interface ContactComboboxProps extends FormControlA11yProps {
   // The list itself is never filtered by role: a dive center that also has rooms
   // is still the one the diver slept at.
   initialRoles?: readonly ContactRole[];
+  // Where the record being edited is, when its form already holds a position -
+  // the dive's first site, a trip part's place. The listings near it come first.
+  position?: GeoPoint | null;
   // The host's own words for what it picks - a dive form says "dive center", a
   // trip part "accommodation" - while the record behind them is a contact.
   placeholder?: string;
@@ -58,6 +67,7 @@ export function ContactCombobox({
   until,
   pinnedUuids,
   initialRoles,
+  position,
   placeholder = "Select a contact...",
   addNewLabel = "Add contact...",
   disabled,
@@ -78,14 +88,32 @@ export function ContactCombobox({
     [value, ...(pinnedUuids ?? [])],
   );
   const pinnedKey = (pinnedUuids ?? []).join(",");
+  // What each listing row would make, by row id: the combobox hands back a row.
+  const listingsRef = useRef<Map<string, ContactListing>>(new Map());
+  // Destructured so a host building the point inline does not rebuild the search.
+  const latitude = position?.latitude;
+  const longitude = position?.longitude;
 
   const searchContacts = useCallback(
     async (query: string): Promise<ComboboxSearchResult> => {
       const response = await contactsAPI.lookupContacts(
         1,
         CONTACTS_PER_SEARCH,
-        { search: query, until },
+        {
+          search: query,
+          until,
+          position:
+            latitude !== undefined && longitude !== undefined
+              ? { latitude, longitude }
+              : null,
+        },
       );
+      const listings = response.listings ?? [];
+      const listingRows = listings.map((listing) => {
+        const row = listingRow(listing);
+        listingsRef.current.set(row.id, listing);
+        return row;
+      });
       remember(...response.data);
       // The pins whose name holds the query go first; a pin the lookup found by
       // its city alone stays where the lookup put it.
@@ -101,22 +129,49 @@ export function ContactCombobox({
         // Where the contact is as the hint, as a dive site's location is in
         // its picker: what tells two branches of one shop apart.
         items: [
-          ...pinned,
-          ...response.data.filter((contact) => !shown.has(contact.uuid)),
-        ].map((contact) => ({
-          id: contact.uuid,
-          name: contact.name,
-          hint: formatContactPlace(contact.address),
-        })),
+          ...[
+            ...pinned,
+            ...response.data.filter((contact) => !shown.has(contact.uuid)),
+          ].map((contact) => ({
+            id: contact.uuid,
+            name: contact.name,
+            hint: formatContactPlace(contact.address),
+          })),
+          // After the diver's own, in the API's order: it ranks them.
+          ...listingRows,
+        ],
         hasMore: response.has_more,
+        credits: listingCredits(listings),
       };
     },
-    [remember, until, pinnedKey, contacts],
+    [remember, until, pinnedKey, contacts, latitude, longitude],
   );
 
   const handleCreated = (created: Contact) => {
     remember(created);
     onChange(created.uuid);
+  };
+
+  // A picked listing is the diver's contact at once, with no form and no look at
+  // the contacts they have: one of the same name stays as it is. The host's role
+  // goes with the listing's, being what the diver was picking for.
+  const createFromListing = async (row: ComboboxItem) => {
+    const listing = listingsRef.current.get(row.id);
+    if (!listing) return { refusal: "That listing is no longer offered." };
+    try {
+      const created = await contactsAPI.createContact(
+        listingToContactCreate(listing, initialRoles),
+      );
+      remember(created);
+      return { id: created.uuid, name: created.name };
+    } catch (error) {
+      return {
+        refusal: getApiErrorMessage(
+          error,
+          "Couldn't add that listing to your contacts. Please try again.",
+        ),
+      };
+    }
   };
 
   const selected = value ? contacts[value] : undefined;
@@ -131,6 +186,7 @@ export function ContactCombobox({
           value && selected ? { id: value, name: selected.name } : undefined
         }
         onChange={(contactId) => onChange(contactId ?? null)}
+        onPickOnly={createFromListing}
         onTextChange={trackText}
         disabled={disabled}
         placeholder={placeholder}
@@ -155,6 +211,7 @@ export function ContactCombobox({
         onSaved={handleCreated}
         initialName={newName}
         initialRoles={initialRoles}
+        position={position}
       />
     </>
   );

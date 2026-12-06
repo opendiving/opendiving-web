@@ -299,6 +299,13 @@ describe("commitAction", () => {
     });
   });
 
+  it("never selects a pick-only row by its typed name", () => {
+    const listing = { id: "listing:1", name: "Blue Hole", pickOnly: true };
+    expect(
+      commitAction({ ...base, availableItems: [listing], text: "Blue Hole" }),
+    ).toEqual({ type: "clear" });
+  });
+
   it("creates unmatched text when there is an inline creator", () => {
     expect(
       commitAction({ ...base, text: "Shark Bay", canCreate: true }),

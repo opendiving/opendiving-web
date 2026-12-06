@@ -397,10 +397,11 @@ export default async function PrivacyPage() {
                   your dives, courses, certifications, service records and trips
                   &mdash; a name, what each one is to you, and, if you add them,
                   its phone number, email address, links to its pages, postal
-                  address, where it is on a map and your notes. A contact can be
-                  a person rather than a business &mdash; the friend whose flat
-                  you stayed in &mdash; and what you record about them is then
-                  somebody else&rsquo;s data, which you enter
+                  address, where it is on a map, its entry in OpenStreetMap
+                  where you chose it from a listing, and your notes. A contact
+                  can be a person rather than a business &mdash; the friend
+                  whose flat you stayed in &mdash; and what you record about
+                  them is then somebody else&rsquo;s data, which you enter
                 </li>
                 <li>
                   <strong>People:</strong> The buddies, guides, instructors,
@@ -737,7 +738,9 @@ export default async function PrivacyPage() {
                     ", or into a change you propose to a Commons site"}
                   . Choosing a Commons site, which section 4.2 describes, sends
                   no position of yours: the position is the site&rsquo;s own,
-                  and what is recorded is that you used it
+                  and what is recorded is that you used it. Choosing a listing
+                  for a contact, from the same section, records the
+                  business&rsquo;s own position as the contact&rsquo;s
                 </li>
                 <li>
                   GPS positions recorded inside a dive-computer file you import,
@@ -1044,8 +1047,8 @@ export default async function PrivacyPage() {
                 )}
               </p>
               <p className="text-foreground mb-4">
-                Two things every account on this copy does draw on belong to no
-                one diver. The first is the catalogue of species &mdash; the
+                Three things every account on this copy does draw on belong to
+                no one diver. The first is the catalogue of species &mdash; the
                 fish themselves, saved here once. It records what a species is,
                 never who saw it; section 4.6 explains how it fills up.
               </p>
@@ -1067,6 +1070,33 @@ export default async function PrivacyPage() {
                 Removing a Commons site from your sites deletes your notes and
                 tags on it and takes it off your dives, which stay in your log,
                 and leaves the record as it was.
+              </p>
+              <p className="text-foreground mb-4">
+                The third is the listings: dive centers, dive shops and dive
+                clubs copied from OpenStreetMap into this copy of OpenDiving,
+                each with what OpenStreetMap publishes about it &mdash; its
+                name, phone number, email address, website, address and
+                position. Wherever you name a contact, the listings that match
+                what you type are offered, marked <em>Listing</em>. They are
+                held on this server and matched here, so what you type is sent
+                to nobody, OpenStreetMap included. Choosing one saves a contact
+                of your own from it, which is then yours like any other, and
+                which keeps its entry in OpenStreetMap until you remove it.
+                Anyone listed can have a listing taken out, whatever
+                OpenStreetMap says, by asking the OpenDiving project, which
+                makes the list every copy carries, through the{" "}
+                <a
+                  href="https://opendiving.app/support"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-muted-foreground"
+                >
+                  support page of the copy it runs
+                </a>
+                . It is then left out of the list, here at this copy&rsquo;s
+                next upgrade, and whoever runs this copy has nothing to do. A
+                contact a diver already saved from it is that diver&rsquo;s
+                record, and stays.
               </p>
 
               <h3 className="text-xl font-semibold text-foreground mb-3">

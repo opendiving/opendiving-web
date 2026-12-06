@@ -57,6 +57,10 @@ export const contactSchema = z
     latitude: coordinateField(90, "Latitude", "27.8506"),
     longitude: coordinateField(180, "Longitude", "34.3136"),
     notes: notesField(),
+    // Never typed: a listing's pick brings one, and the diver can remove it.
+    external_ids: z.array(
+      z.object({ registry: z.string(), identifier: z.string() }),
+    ),
   })
   // The one part an address cannot go without - in the API, in DiveJSON and in
   // UDDF alike - and only once there is an address: an empty group is no address

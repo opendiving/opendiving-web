@@ -4872,6 +4872,16 @@ From a certification, "Add course..." then "Add dive center..." nests three dial
 `dialogFormSubmit` stops each submit at its own form at any depth, and a render test follows the
 innermost save out.
 
+## A listing picked in a picker is a new contact, and in the form it replaces what the form holds
+
+A listing from OpenStreetMap picked in `ContactCombobox` is created as the diver's contact at once,
+with the host's role beside its own, no form shown and no contact of the diver's looked at: a
+contact of the same name stays as it is, and two of one name are told apart by the town a row shows.
+Picked in `ContactDialog`'s name field it overwrites every member it carries and leaves the rest,
+the notes always; the form stays on the contact it was opened for. Rejected: filling a same-name
+contact from a picker, which needed a place rule nobody could state for a listing with no city;
+filling only empty fields. Typed text never takes a listing (`pickOnly`).
+
 ## People take their host's role, and a course's instructor has a field of its own
 
 A person added from `PeopleMultiSelect` starts with the role its host implies: `buddy` on a dive,

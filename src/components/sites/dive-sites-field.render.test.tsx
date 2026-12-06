@@ -514,3 +514,45 @@ describe("DiveSitesField", () => {
     expect(onChange).toHaveBeenCalledWith([SITE.uuid]);
   });
 });
+
+describe("DiveSitesField's primary position", () => {
+  it("reports the first site's pin, then its successor's, then none", async () => {
+    const onPosition = vi.fn();
+    const { rerender } = render(
+      <DiveSitesField
+        value={[SITE.uuid, SECOND_SITE.uuid]}
+        onChange={vi.fn()}
+        onPrimaryPositionChange={onPosition}
+      />,
+    );
+    await waitFor(() =>
+      expect(onPosition).toHaveBeenLastCalledWith({
+        latitude: 28.57,
+        longitude: 34.54,
+      }),
+    );
+
+    rerender(
+      <DiveSitesField
+        value={[SECOND_SITE.uuid]}
+        onChange={vi.fn()}
+        onPrimaryPositionChange={onPosition}
+      />,
+    );
+    await waitFor(() =>
+      expect(onPosition).toHaveBeenLastCalledWith({
+        latitude: 27.81,
+        longitude: 33.92,
+      }),
+    );
+
+    rerender(
+      <DiveSitesField
+        value={[UNPINNED.uuid]}
+        onChange={vi.fn()}
+        onPrimaryPositionChange={onPosition}
+      />,
+    );
+    await waitFor(() => expect(onPosition).toHaveBeenLastCalledWith(null));
+  });
+});
