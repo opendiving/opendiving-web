@@ -1527,11 +1527,11 @@ external sync — are genuinely different patterns, not copies of one.
 
 ## `FormControl` only labels what it can reach
 
-`FormControl` is a Radix `Slot`: it merges `id`/`aria-describedby`/`aria-invalid` onto whatever its
-child renders. That works for a leaf `<Input>` and silently fails in two cases.
+`FormControl` merges `id`/`aria-describedby`/`aria-invalid` onto the element its `render` names,
+through Base UI's `useRender`. That works for a leaf `<Input>` and silently fails in two cases.
 
 A custom component that never spreads rest props. `DiveStartTimeField`, `TripCombobox`,
-`DiveSitesField`, `DiveGearField` and `VolumeCombobox` extend `FormControlSlotProps` from `form.tsx`
+`DiveSitesField`, `DiveGearField` and `VolumeCombobox` extend `FormControlA11yProps` from `form.tsx`
 and spread it onto their own focusable control; otherwise `FormLabel`'s `htmlFor={formItemId}`
 points at an id that exists nowhere.
 
@@ -1544,8 +1544,13 @@ The markup looks correct either way; this check surfaces it:
     [...document.querySelectorAll('label[for]')]
       .map(l => document.getElementById(l.htmlFor)?.tagName)
 
-For a composite field the slot props go on the primary control (the date picker in
+For a composite field these props go on the primary control (the date picker in
 `DiveStartTimeField`) and the secondary one keeps its own `aria-label`.
+
+The merge also hands the field a new function for each `on…` prop on every render, however stable
+the caller's. A field therefore never keys an effect on one: a report to its host keyed on the
+callback runs on each of the host's re-renders, and a host that stores the report re-renders again,
+without end. It reads the callback through a ref and reports when what it reports changes.
 
 ## `--coral-solid` and `--teal-solid` do not exist: the brand accents are one hue each
 

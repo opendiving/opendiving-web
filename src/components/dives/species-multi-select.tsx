@@ -296,18 +296,20 @@ export function SpeciesMultiSelect({
     valueRef.current = value;
   }, [value]);
 
-  const isPending = pending.length > 0;
-  useEffect(() => {
-    onPendingChange?.(isPending);
-  }, [isPending, onPendingChange]);
-
-  // Read from a ref so the unmount report below can be a mount-only effect: with
-  // `onPendingChange` in its dependencies, a caller passing an inline function would
-  // make the cleanup run on every render and report `false` over a live resolve.
+  // Read from a ref so neither report below is keyed on the callback: `FormControl`
+  // hands this field a new function for each `on...` prop on every render, which
+  // would answer each of the host's re-renders with another report, and would run
+  // the unmount report's cleanup on every render, reporting `false` over a live
+  // resolve.
   const onPendingChangeRef = useRef(onPendingChange);
   useEffect(() => {
     onPendingChangeRef.current = onPendingChange;
   }, [onPendingChange]);
+
+  const isPending = pending.length > 0;
+  useEffect(() => {
+    onPendingChangeRef.current?.(isPending);
+  }, [isPending]);
 
   // A picker that unmounts reports itself no longer pending, and there is no other
   // way for it to: the effect above only fires while this component is alive, so a

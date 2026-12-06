@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { useState } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { useForm } from "react-hook-form";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { SpeciesMultiSelect } from "./species-multi-select";
 import type { SightingWrite } from "@/lib/api/dives";
 import type {
@@ -353,6 +355,44 @@ describe("SpeciesMultiSelect", () => {
     unmount();
 
     expect(onPendingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  // `FormControl`'s `render` hands the field a new function for each `on...` prop
+  // on every render, even for the stable one handed in here.
+  it("reports once through FormControl, however often its host re-renders", async () => {
+    const onPendingChange = vi.fn();
+    function Host({ renders }: { renders: number }) {
+      const form = useForm<{ sightings: SightingWrite[] }>({
+        defaultValues: { sightings: [] },
+      });
+      return (
+        <Form {...form}>
+          <FormField
+            control={form.control}
+            name="sightings"
+            render={({ field }) => (
+              <FormItem data-renders={renders}>
+                <FormControl
+                  render={
+                    <SpeciesMultiSelect
+                      value={field.value}
+                      onChange={field.onChange}
+                      onPendingChange={onPendingChange}
+                    />
+                  }
+                />
+              </FormItem>
+            )}
+          />
+        </Form>
+      );
+    }
+    const { rerender } = render(<Host renders={0} />);
+    for (let renders = 1; renders <= 5; renders++) {
+      await act(async () => rerender(<Host renders={renders} />));
+    }
+    expect(onPendingChange).toHaveBeenCalledTimes(1);
+    expect(onPendingChange).toHaveBeenCalledWith(false);
   });
 
   it("stops reporting pending when the resolve fails", async () => {

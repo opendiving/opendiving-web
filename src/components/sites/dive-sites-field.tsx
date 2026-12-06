@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { AlertTriangle, GripVertical, MapPinned, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -96,13 +96,24 @@ export function DiveSitesField({
       : primary?.location;
   const primaryLatitude = primaryPoint?.latitude ?? null;
   const primaryLongitude = primaryPoint?.longitude ?? null;
+  // Reported only when the coordinates move. `FormControl` hands this field a new
+  // function for each `on...` prop on every render, so keying the report on the
+  // callback would answer each of the host's re-renders with another report.
+  const onPrimaryPositionChangeRef = useRef(onPrimaryPositionChange);
   useEffect(() => {
-    onPrimaryPositionChange?.(
+    onPrimaryPositionChangeRef.current = onPrimaryPositionChange;
+  }, [onPrimaryPositionChange]);
+  const sentPositionRef = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${primaryLatitude},${primaryLongitude}`;
+    if (sentPositionRef.current === key) return;
+    sentPositionRef.current = key;
+    onPrimaryPositionChangeRef.current?.(
       primaryLatitude !== null && primaryLongitude !== null
         ? { latitude: primaryLatitude, longitude: primaryLongitude }
         : null,
     );
-  }, [primaryLatitude, primaryLongitude, onPrimaryPositionChange]);
+  }, [primaryLatitude, primaryLongitude]);
 
   // A site whose read came back empty is one with no pin to open on.
   const opening = useDiveFormFinderOpening({
