@@ -1547,8 +1547,8 @@ For a composite field these props go on the primary control (the date picker in
 `DiveStartTimeField`) and the secondary one keeps its own `aria-label`.
 
 The merge also hands the field a new function for each `on…` prop on every render, so a field never
-keys an effect on one: a report to its host would run on each of the host's renders, and a host
-that stores the report would re-render without end.
+keys an effect on one: a report to its host would run on each of the host's renders, and a host that
+stores the report would re-render without end.
 
 ## `--coral-solid` and `--teal-solid` do not exist: the brand accents are one hue each
 
