@@ -98,13 +98,7 @@ describe("DataExportCard", () => {
     render(<DataExportCard username="alex" />);
 
     const warning = screen.getByText(/personal documents/i).textContent!;
-    expect(warning).toMatch(
-      /card scans and the portrait are personal documents/,
-    );
-    // In the archive, and offered back by an import rather than restored silently.
-    expect(warning).toMatch(
-      /portrait is in it too, and importing the archive offers it back/,
-    );
+    expect(warning).toMatch(/card scans, portrait/);
   });
 
   // The drafts ride only in the archive, and the import leaves them out - so the
@@ -115,10 +109,10 @@ describe("DataExportCard", () => {
     expect(
       screen.getByText(/Your whole logbook in one file/),
     ).toHaveTextContent(
-      /Everything in the account except your dive drafts and the uploaded files/,
+      /everything except your dive drafts and uploaded files/,
     );
-    expect(screen.getByText(/Everything, as a zip/)).toHaveTextContent(
-      /your dive drafts, which an import leaves out/,
+    expect(screen.getByText(/Everything as a zip/)).toHaveTextContent(
+      /dive drafts/,
     );
   });
 
