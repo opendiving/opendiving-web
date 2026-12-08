@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalDateField } from "./fields";
+import { customPropertiesField } from "./custom-properties";
 import { notesField } from "./notes";
 import { requiredName } from "./name";
 import { locationSchema } from "./location";
@@ -66,6 +67,7 @@ export const tripFormSchema = z.object({
   people: z.array(personReferenceSchema).optional(),
   links: linksField().optional(),
   notes: notesField().optional(),
+  custom_properties: customPropertiesField().optional(),
 });
 
 /**
