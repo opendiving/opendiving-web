@@ -39,9 +39,18 @@ export const CERTIFICATION_CARD_GRID =
   "grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-4 max-sm:gap-2.5";
 
 // Wider than a dive's figures, since a number runs to a dozen characters -
-// `DE24-222-137` - and the date after it to `Dec 28, 2025`. Anything wider still
-// widens its column rather than running into the next one.
+// `DE24-222-137` - and the date after it to `Dec 28, 2025`.
 const FIGURE_COLUMNS = "auto-cols-[minmax(7.5rem,auto)]";
+
+// A longer number, as SSI's twenty-character ones, takes a smaller size so it
+// fits beside the date on the narrowest card, and past that breaks onto a
+// second line rather than running into the date.
+function numberSizeClass(number: string) {
+  if (number.length > 18) return "text-[0.6875rem]";
+  if (number.length > 16) return "text-xs";
+  if (number.length > 12) return "text-sm";
+  return undefined;
+}
 
 // The card's front behind its details, as a species' photo is. The map's
 // water and an icon where there is no picture to
@@ -119,7 +128,16 @@ export function CertificationCard({
   if (certification.certification_number) {
     figures.push({
       label: "Number",
-      value: certification.certification_number,
+      value: (
+        <span
+          className={cn(
+            "block whitespace-normal break-all",
+            numberSizeClass(certification.certification_number),
+          )}
+        >
+          {certification.certification_number}
+        </span>
+      ),
     });
   }
   if (certification.certified_on) {
