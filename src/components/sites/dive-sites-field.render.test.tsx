@@ -1,9 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { useState } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { useForm } from "react-hook-form";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DiveSiteSearchItem } from "@/lib/api/dive-sites";
 import type { LatLon } from "@/lib/basemap";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import type { SiteFinderProps } from "./finder/site-finder";
 import { DiveSitesField } from "./dive-sites-field";
 
@@ -554,5 +556,50 @@ describe("DiveSitesField's primary position", () => {
       />,
     );
     await waitFor(() => expect(onPosition).toHaveBeenLastCalledWith(null));
+  });
+
+  // Mounted the way the dive form mounts it: `FormControl`'s `render` hands the
+  // field a new function for each `on...` prop on every render, even for the
+  // stable one handed in here. A host storing
+  // each report in state would then never settle, so this one counts reports and
+  // re-renders a fixed number of times instead.
+  it("reports once through FormControl, however often its host re-renders", async () => {
+    const onPosition = vi.fn();
+    function Host({ renders }: { renders: number }) {
+      const form = useForm<{ sites: string[] }>({
+        defaultValues: { sites: [SITE.uuid] },
+      });
+      return (
+        <Form {...form}>
+          <FormField
+            control={form.control}
+            name="sites"
+            render={({ field }) => (
+              <FormItem data-renders={renders}>
+                <FormControl
+                  render={
+                    <DiveSitesField
+                      value={field.value}
+                      knownSites={[SITE]}
+                      onChange={field.onChange}
+                      onPrimaryPositionChange={onPosition}
+                    />
+                  }
+                />
+              </FormItem>
+            )}
+          />
+        </Form>
+      );
+    }
+    const { rerender } = render(<Host renders={0} />);
+    for (let renders = 1; renders <= 5; renders++) {
+      await act(async () => rerender(<Host renders={renders} />));
+    }
+    expect(onPosition).toHaveBeenCalledTimes(1);
+    expect(onPosition).toHaveBeenCalledWith({
+      latitude: 28.57,
+      longitude: 34.54,
+    });
   });
 });
