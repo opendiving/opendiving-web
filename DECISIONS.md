@@ -1530,10 +1530,9 @@ external sync — are genuinely different patterns, not copies of one.
 `FormControl` merges `id`/`aria-describedby`/`aria-invalid` onto the element its `render` names,
 through Base UI's `useRender`. That works for a leaf `<Input>` and silently fails in two cases.
 
-A custom component that never spreads rest props. `DiveStartTimeField`, `TripCombobox`,
-`DiveSitesField`, `DiveGearField` and `VolumeCombobox` extend `FormControlA11yProps` from `form.tsx`
-and spread it onto their own focusable control; otherwise `FormLabel`'s `htmlFor={formItemId}`
-points at an id that exists nowhere.
+A custom component that never spreads rest props. Custom fields extend `FormControlA11yProps` from
+`form.tsx` and spread it onto their own focusable control; otherwise `FormLabel`'s
+`htmlFor={formItemId}` points at an id that exists nowhere.
 
 A wrapper `<div>`. Fields with an icon or unit adornment keep `FormControl` inside the
 `<div className="relative">`, around the `<Input>`: `<label for>` only associates with labelable
@@ -1547,10 +1546,9 @@ The markup looks correct either way; this check surfaces it:
 For a composite field these props go on the primary control (the date picker in
 `DiveStartTimeField`) and the secondary one keeps its own `aria-label`.
 
-The merge also hands the field a new function for each `on…` prop on every render, however stable
-the caller's. A field therefore never keys an effect on one: a report to its host keyed on the
-callback runs on each of the host's re-renders, and a host that stores the report re-renders again,
-without end. It reads the callback through a ref and reports when what it reports changes.
+The merge also hands the field a new function for each `on…` prop on every render, so a field never
+keys an effect on one: a report to its host would run on each of the host's renders, and a host
+that stores the report would re-render without end.
 
 ## `--coral-solid` and `--teal-solid` do not exist: the brand accents are one hue each
 
