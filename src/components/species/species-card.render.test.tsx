@@ -53,6 +53,10 @@ describe("SpeciesCard", () => {
       }),
     });
 
+    expect(screen.getByRole("link", { name: "Moray eel" })).toHaveAttribute(
+      "href",
+      "/species/species-1",
+    );
     expect(screen.getByText("Muraenidae (Family)")).toBeInTheDocument();
   });
 
