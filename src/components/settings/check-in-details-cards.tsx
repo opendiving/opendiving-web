@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BadgeCheck,
   ClipboardList,
   IdCard,
   PhoneCall,
@@ -67,7 +68,7 @@ function CheckInGroupCard({
   );
 }
 
-// Heads the section: what the three cards below are for, and the way to the page that
+// Heads the section: what the cards below are for, and the way to the page that
 // shows them to a dive shop. The button sits beside the heading rather than inside it,
 // so the heading's name stays the title alone.
 export function CheckInDetailsCard() {
@@ -124,6 +125,16 @@ export function EmergencyContactsCard() {
       icon={PhoneCall}
       group="emergency"
       savedMessage="Your emergency contacts are up to date."
+    />
+  );
+}
+
+export function AgencyMembershipsCard() {
+  return (
+    <CheckInGroupCard
+      icon={BadgeCheck}
+      group="agencies"
+      savedMessage="Your agency memberships are up to date."
     />
   );
 }

@@ -11,6 +11,7 @@ import {
   checkinDetailsPatch,
   contactFormValue,
   EMPTY_CHECKIN_FORM_VALUES,
+  membershipFormValue,
   policyFormValue,
   type CheckinDetailsFormValues,
 } from "@/lib/validations/checkin-details";
@@ -24,6 +25,7 @@ export const CHECK_IN_DETAIL_LABELS: Record<ImportCheckInDetailKey, string> = {
   date_of_birth: "Date of birth",
   emergency_contacts: "Emergency contacts",
   insurance_policies: "Insurance policies",
+  agency_memberships: "Agency memberships",
 };
 
 // One side of a detail as the form holds it, `""` for anything unset.
@@ -40,6 +42,8 @@ function asFormValue(
       return { emergency_contacts: entry[side].map(contactFormValue) };
     case "insurance_policies":
       return { insurance_policies: entry[side].map(policyFormValue) };
+    case "agency_memberships":
+      return { agency_memberships: entry[side].map(membershipFormValue) };
   }
 }
 
@@ -84,6 +88,14 @@ export function checkInAccountSummary(
               policy.expires_on &&
                 `expires ${formatDateOnly(policy.expires_on)}`,
             ]),
+          )
+          .join("; ") || null
+      );
+    case "agency_memberships":
+      return (
+        entry.account
+          .map((membership) =>
+            joined([membership.agency, membership.number, membership.website]),
           )
           .join("; ") || null
       );

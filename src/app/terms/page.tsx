@@ -52,7 +52,7 @@ export default async function TermsPage() {
         <h1 className="text-3xl font-bold text-foreground mb-2">
           Terms of Service
         </h1>
-        <p className="text-muted-foreground">Last updated: November 2026</p>
+        <p className="text-muted-foreground">Last updated: December 2026</p>
       </div>
 
       <Card>
@@ -264,7 +264,8 @@ export default async function TermsPage() {
                 , no public ratings and no photo sharing. The rating you give a
                 dive is part of your own log. The people you record are private
                 records of yours; one connected to an account here shows that
-                account&rsquo;s username and picture, and nothing else of it.{" "}
+                account&rsquo;s username and picture and its agency memberships,
+                and nothing else of it.{" "}
                 {commonsPrimary
                   ? "An account on this copy gives its holder no view of what you enter, apart from an administrator's, which reads what you propose for OpenDiving Commons and a photo a tool of yours proposes for a species, and apart from your name beside a change of yours in a Commons site's history, where you choose to show it."
                   : "An account on this copy gives its holder no view of what you enter, apart from an administrator's, which reads a photo a tool of yours proposes for a species."}{" "}
@@ -274,11 +275,12 @@ export default async function TermsPage() {
                 anything you entered; a check-in link you make, which shows your
                 check-in page to whoever holds it, account or not; a person of
                 yours connected to an account here, which shows you that
-                account&rsquo;s current username and picture, shows that account
-                your name, username and picture, and puts its identifier in your
-                own export; {!commonsPrimary && "and "}a photo a tool of yours
-                proposes for a species, which shows the file, its note and your
-                name to whoever reviews it
+                account&rsquo;s current username and picture and its agency
+                memberships, shows that account your name, username and picture,
+                and puts its identifier in your own export;{" "}
+                {!commonsPrimary && "and "}a photo a tool of yours proposes for
+                a species, which shows the file, its note and your name to
+                whoever reviews it
                 {commonsPrimary &&
                   "; a proposal for OpenDiving Commons, which shows what you proposed and your name to whoever reviews it, and publishes what is accepted, without your name; and your name beside what a proposal of yours changed in a Commons site's history, which every account here sees only where you choose it"}
                 . Section 5 says exactly what each is, and what follows from the
@@ -509,17 +511,18 @@ export default async function TermsPage() {
                 by creating your account through its link, or by importing a
                 file that names it &mdash; you grant the operator the further
                 permission that act needs, and only that: to show you that
-                account&rsquo;s current username and picture beside your person
-                for as long as the connection stands; to show that account your
-                name, username and picture under its Added you, until it adds
-                you back or hides you; and to write that account&rsquo;s
-                identifier, which also encodes when the account was created,
-                into the exports you ask for. Nothing you have logged is shown
-                to that account. The same holds the other way round: anyone here
-                who connects a person to your account &mdash; through your
-                connect link, by adding you back, or by importing a file that
-                names you &mdash; is shown your current username and picture,
-                and you are shown their name, username and picture, until you
+                account&rsquo;s current username and picture and its agency
+                memberships beside your person for as long as the connection
+                stands; to show that account your name, username and picture
+                under its Added you, until it adds you back or hides you; and to
+                write that account&rsquo;s identifier, which also encodes when
+                the account was created, into the exports you ask for. Nothing
+                you have logged is shown to that account. The same holds the
+                other way round: anyone here who connects a person to your
+                account &mdash; through your connect link, by adding you back,
+                or by importing a file that names you &mdash; is shown your
+                current username and picture and your agency memberships, and
+                you are shown their name, username and picture, until you
                 disconnect them, which they are not told of. The privacy
                 policy&rsquo;s section 4.10 sets out the same in its own
                 register.

@@ -9,6 +9,7 @@ const stable = vi.hoisted(() => ({
   person: null as Person | null,
   setPerson: vi.fn(),
   disconnectPerson: vi.fn(),
+  getPersonAgencyMemberships: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -34,6 +35,7 @@ vi.mock("@/lib/api/people", async (importOriginal) => ({
     deletePerson: vi.fn(),
     disconnectPerson: stable.disconnectPerson,
     getPersonPictureBlob: vi.fn(() => new Promise(() => {})),
+    getPersonAgencyMemberships: stable.getPersonAgencyMemberships,
   },
 }));
 vi.mock("@/components/ui/use-toast", () => ({
@@ -59,6 +61,7 @@ const CONNECTED: Person = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  stable.getPersonAgencyMemberships.mockResolvedValue([]);
   stable.disconnectPerson.mockResolvedValue({
     ...CONNECTED,
     username: null,
@@ -123,5 +126,41 @@ describe("PersonDetailPageContent", () => {
     const bare = screen.getByRole("link", { name: "blueocean.example" });
     expect(bare).toHaveAttribute("href", "https://blueocean.example/");
     expect(bare).toHaveAttribute("target", "_blank");
+  });
+
+  it("shows a connected account's agency memberships, each website a link", async () => {
+    stable.person = CONNECTED;
+    stable.getPersonAgencyMemberships.mockResolvedValue([
+      { agency: "CMAS", number: "M-7", website: "https://www.cmas.org/" },
+      { agency: "Local Club", number: null, website: null },
+    ]);
+    render(<PersonDetailPageContent />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Agency Memberships" }),
+    ).toBeInTheDocument();
+    expect(stable.getPersonAgencyMemberships).toHaveBeenCalledWith("person-1");
+    expect(screen.getByText("CMAS")).toBeInTheDocument();
+    expect(screen.getByText("Member number M-7")).toBeInTheDocument();
+    expect(screen.getByText("Local Club")).toBeInTheDocument();
+    const website = screen.getByRole("link", { name: "www.cmas.org" });
+    expect(website).toHaveAttribute("href", "https://www.cmas.org/");
+    expect(website).toHaveAttribute("target", "_blank");
+    expect(website).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("asks for no memberships of a person who is not connected, and shows none when there are none", async () => {
+    stable.person = { ...CONNECTED, username: null, avatar_sha256: null };
+    const { rerender } = render(<PersonDetailPageContent />);
+    expect(stable.getPersonAgencyMemberships).not.toHaveBeenCalled();
+
+    stable.person = CONNECTED;
+    rerender(<PersonDetailPageContent />);
+    await waitFor(() =>
+      expect(stable.getPersonAgencyMemberships).toHaveBeenCalledTimes(1),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Agency Memberships" }),
+    ).toBeNull();
   });
 });

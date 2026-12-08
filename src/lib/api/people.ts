@@ -4,6 +4,7 @@ import {
   lookupFetcher,
   versionedRequest,
 } from "./client";
+import type { AgencyMembership } from "./checkin-details";
 import { labelOrFallback } from "./labels";
 import type {
   MessageResponse,
@@ -226,6 +227,20 @@ export const peopleAPI = {
     const response = await apiClient.get<Blob>(
       `/person/${personUuid}/avatar`,
       versionedRequest(version, { responseType: "blob" }),
+    );
+    return response.data;
+  },
+
+  /**
+   * The agency memberships of the account a person is connected to, in that diver's
+   * order. `[]` when the person is not connected, the account has saved none, or it
+   * has asked to be deleted - shown on the picture's terms.
+   */
+  async getPersonAgencyMemberships(
+    personUuid: string,
+  ): Promise<AgencyMembership[]> {
+    const response = await apiClient.get<AgencyMembership[]>(
+      `/person/${personUuid}/agency-memberships`,
     );
     return response.data;
   },

@@ -1341,6 +1341,13 @@ describe("the check-in details and the portrait", () => {
               { provider: "DAN", number: "P-1", expires_on: "2027-03-01" },
             ],
           },
+          {
+            detail: "agency_memberships",
+            account: [],
+            proposed: [
+              { agency: "CMAS", number: "M-7", website: "https://cmas.org" },
+            ],
+          },
         ],
       }),
     );
@@ -1357,6 +1364,14 @@ describe("the check-in details and the portrait", () => {
     await userEvent.click(
       within(policies).getByRole("button", { name: "Keep mine" }),
     );
+    const memberships = screen.getByRole("group", {
+      name: "Agency memberships",
+    });
+    expect(
+      within(memberships).getByRole("textbox", {
+        name: "Agency membership 1 of 1",
+      }),
+    ).toHaveValue("CMAS");
     await userEvent.click(importButton());
 
     await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(1));
@@ -1364,6 +1379,9 @@ describe("the check-in details and the portrait", () => {
     expect(mocks.apply.mock.calls[0][1].check_in_details).toEqual({
       emergency_contacts: [
         { name: "Robin", phone: "0222", relationship: "Parent" },
+      ],
+      agency_memberships: [
+        { agency: "CMAS", number: "M-7", website: "https://cmas.org" },
       ],
     });
   });

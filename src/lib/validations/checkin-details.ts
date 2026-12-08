@@ -2,16 +2,21 @@ import { z } from "zod";
 
 import {
   EMPTY_CHECKIN_DETAILS,
+  MAX_AGENCY_MEMBERSHIPS,
   MAX_EMERGENCY_CONTACTS,
   MAX_INSURANCE_POLICIES,
+  type AgencyMembership,
   type CheckinDetails,
   type CheckinDetailsUpdate,
   type EmergencyContact,
   type InsurancePolicy,
 } from "@/lib/api/checkin-details";
+import { LINK_URL_MAX } from "@/lib/api/links";
 import { todayIsoDate } from "@/lib/date-time";
+import { isLinkUrl, normalizeLinkUrl } from "@/lib/links";
 import {
   maxLength,
+  maxLengthMessage,
   optionalDateField,
   optionalEmailField,
   phoneField,
@@ -34,18 +39,25 @@ export type InsurancePolicyFormValue = {
   expires_on: string;
 };
 
+export type AgencyMembershipFormValue = {
+  agency: string;
+  number: string;
+  website: string;
+};
+
 export interface CheckinDetailsFormValues {
   email: string;
   phone: string;
   date_of_birth: string;
   emergency_contacts: EmergencyContactFormValue[];
   insurance_policies: InsurancePolicyFormValue[];
+  agency_memberships: AgencyMembershipFormValue[];
 }
 
 export type CheckinMemberKey = keyof CheckinDetailsFormValues;
 
 /**
- * The three groups every surface edits, named once so a dialog on `/checkin`, a card
+ * The groups every surface edits, named once so a dialog on `/checkin`, a card
  * on `/settings` and the bell cannot disagree about which members are "insurance". A
  * surface sends its group's keys and no other, so a stale copy elsewhere can revert
  * nothing outside the group the diver is looking at.
@@ -54,6 +66,7 @@ export const CHECKIN_GROUPS = {
   about: ["date_of_birth", "phone", "email"],
   insurance: ["insurance_policies"],
   emergency: ["emergency_contacts"],
+  agencies: ["agency_memberships"],
 } as const satisfies Record<string, readonly CheckinMemberKey[]>;
 
 export type CheckinGroup = keyof typeof CHECKIN_GROUPS;
@@ -78,6 +91,31 @@ const insurancePolicySchema = z.object({
   expires_on: optionalDateField(),
 });
 
+// The website is judged as a link's address is, and sent as one: trimmed, a bare
+// host given `https://` - the API checks both with the same `check_link_url`.
+const agencyMembershipSchema = z.object({
+  agency: maxLength("Agency", 255).refine(
+    (value) => value.trim() !== "",
+    "Enter the agency",
+  ),
+  number: maxLength("Member number", 64),
+  website: z.string().superRefine((value, context) => {
+    const url = normalizeLinkUrl(value);
+    if (url === null) return;
+    if ([...url].length > LINK_URL_MAX) {
+      context.addIssue({
+        code: "custom",
+        message: maxLengthMessage("Website", LINK_URL_MAX),
+      });
+    } else if (!isLinkUrl(url, LINK_URL_MAX)) {
+      context.addIssue({
+        code: "custom",
+        message: "Use a web address, e.g. padi.com",
+      });
+    }
+  }),
+});
+
 const MEMBER_SCHEMAS: Record<CheckinMemberKey, z.ZodTypeAny> = {
   email: optionalEmailField(),
   phone: phoneField("Phone number"),
@@ -97,6 +135,12 @@ const MEMBER_SCHEMAS: Record<CheckinMemberKey, z.ZodTypeAny> = {
     .max(
       MAX_INSURANCE_POLICIES,
       `At most ${MAX_INSURANCE_POLICIES} insurance policies`,
+    ),
+  agency_memberships: z
+    .array(agencyMembershipSchema)
+    .max(
+      MAX_AGENCY_MEMBERSHIPS,
+      `At most ${MAX_AGENCY_MEMBERSHIPS} agency memberships`,
     ),
 };
 
@@ -124,6 +168,12 @@ export const emptyInsurancePolicy = (): InsurancePolicyFormValue => ({
   expires_on: "",
 });
 
+export const emptyAgencyMembership = (): AgencyMembershipFormValue => ({
+  agency: "",
+  number: "",
+  website: "",
+});
+
 export function contactFormValue(
   contact: EmergencyContact,
 ): EmergencyContactFormValue {
@@ -144,6 +194,16 @@ export function policyFormValue(
   };
 }
 
+export function membershipFormValue(
+  membership: AgencyMembership,
+): AgencyMembershipFormValue {
+  return {
+    agency: membership.agency,
+    number: membership.number ?? "",
+    website: membership.website ?? "",
+  };
+}
+
 /** The stored object as a form holds it: `null` becomes `""`. */
 export function checkinFormValues(
   details: CheckinDetails,
@@ -154,6 +214,10 @@ export function checkinFormValues(
     date_of_birth: details.date_of_birth ?? "",
     emergency_contacts: details.emergency_contacts.map(contactFormValue),
     insurance_policies: details.insurance_policies.map(policyFormValue),
+    // `?? []`: a response from an API older than the member carries none.
+    agency_memberships: (details.agency_memberships ?? []).map(
+      membershipFormValue,
+    ),
   };
 }
 
@@ -194,6 +258,13 @@ export function checkinDetailsPatch(
           provider: row.provider.trim(),
           number: orNull(row.number),
           expires_on: orNull(row.expires_on),
+        }));
+        break;
+      case "agency_memberships":
+        patch.agency_memberships = values.agency_memberships.map((row) => ({
+          agency: row.agency.trim(),
+          number: orNull(row.number),
+          website: normalizeLinkUrl(row.website),
         }));
         break;
     }

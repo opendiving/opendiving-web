@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import {
   AboutYouCard,
+  AgencyMembershipsCard,
   CheckInDetailsCard,
   DiveInsuranceCard,
   EmergencyContactsCard,
@@ -22,6 +23,7 @@ export default function CheckInSettingsPage() {
       <AboutYouCard />
       <DiveInsuranceCard />
       <EmergencyContactsCard />
+      <AgencyMembershipsCard />
     </>
   );
 }

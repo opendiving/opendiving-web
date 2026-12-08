@@ -151,6 +151,9 @@ const COMPLETE: CheckinDetails = {
   insurance_policies: [
     { provider: "DAN Europe", number: "P-42", expires_on: null },
   ],
+  agency_memberships: [
+    { agency: "CMAS", number: "M-7", website: "https://www.cmas.org/" },
+  ],
 };
 
 beforeEach(() => {
@@ -171,6 +174,7 @@ beforeEach(() => {
     date_of_birth: null,
     emergency_contacts: [],
     insurance_policies: [],
+    agency_memberships: [],
   };
   vi.mocked(checkinDetailsAPI.getCheckinDetails)
     .mockReset()
@@ -217,6 +221,7 @@ describe("what the summary prints", () => {
       insurance_policies: [
         { provider: "DAN Europe", number: null, expires_on: "2027-03-01" },
       ],
+      agency_memberships: [{ agency: "CMAS", number: null, website: null }],
     });
     const { container } = render(
       loaded({
@@ -236,6 +241,7 @@ describe("what the summary prints", () => {
       "Diving",
       "Dive Insurance",
       "Emergency Contacts",
+      "Agency Memberships",
       "Certifications",
     ].map((label) => text.indexOf(label));
 
@@ -261,8 +267,8 @@ describe("what the summary prints", () => {
       expect(grid).toHaveClass("md:grid-cols-2", "print:grid-cols-2");
     }
 
-    // The four that pair up, and then the cards two to a row under them.
-    expect(grids[0].children).toHaveLength(4);
+    // The five that pair up, and then the cards two to a row under them.
+    expect(grids[0].children).toHaveLength(5);
     expect(grids[grids.length - 1].children).toHaveLength(2);
   });
 
@@ -327,7 +333,11 @@ describe("what the summary prints", () => {
   it("prints nothing of the details for a diver who has saved none", () => {
     const { container } = render(loaded());
 
-    for (const title of ["Dive Insurance", "Emergency Contacts"]) {
+    for (const title of [
+      "Dive Insurance",
+      "Emergency Contacts",
+      "Agency Memberships",
+    ]) {
       expect(screen.getByText(title).closest("section")).toHaveClass(
         "print:hidden",
       );
@@ -761,6 +771,7 @@ describe("labels and values line up", () => {
       "Diving",
       "Dive Insurance",
       "Emergency Contacts",
+      "Agency Memberships",
       "Certifications",
     ]) {
       expect(screen.getByRole("heading", { name }).parentElement).toHaveClass(
@@ -881,6 +892,43 @@ describe("editing from the sheet", () => {
       expect(updateDetails).toHaveBeenCalledWith({
         insurance_policies: [
           { provider: "DAN Europe", number: "P-42", expires_on: null },
+        ],
+      }),
+    );
+  });
+
+  it("prints each agency membership, its website a link, and edits them in their own dialog", async () => {
+    Object.assign(details, COMPLETE);
+    render(loaded());
+
+    const section = screen
+      .getByRole("heading", { name: "Agency Memberships" })
+      .closest("section")!;
+    expect(within(section).getByText("CMAS")).toBeInTheDocument();
+    expect(within(section).getByText("M-7")).toBeInTheDocument();
+    const website = within(section).getByRole("link", { name: "www.cmas.org" });
+    expect(website).toHaveAttribute("href", "https://www.cmas.org/");
+    expect(website).toHaveAttribute("target", "_blank");
+    expect(website).toHaveAttribute("rel", "noopener noreferrer");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Edit your agency memberships" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Agency Memberships",
+    });
+    expect(
+      await within(dialog).findByRole("textbox", {
+        name: "Agency membership 1 of 1",
+      }),
+    ).toHaveValue("CMAS");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: /save changes/i }),
+    );
+    await waitFor(() =>
+      expect(updateDetails).toHaveBeenCalledWith({
+        agency_memberships: [
+          { agency: "CMAS", number: "M-7", website: "https://www.cmas.org/" },
         ],
       }),
     );
@@ -1411,6 +1459,7 @@ describe("on a link's page", () => {
     for (const title of [
       "Dive Insurance",
       "Emergency Contacts",
+      "Agency Memberships",
       "Certifications",
     ]) {
       expect(screen.getByText(title).closest("section")).toHaveClass("hidden");
