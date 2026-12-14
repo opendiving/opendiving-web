@@ -10,6 +10,7 @@ import type {
   PaginatedResponse,
   SearchFilters,
 } from "./client";
+import type { CustomProperty } from "@/lib/custom-properties";
 import type { WebLink } from "./links";
 
 /**
@@ -69,6 +70,9 @@ export interface PersonReference {
  * instructor.
  */
 export interface Person {
+  // The diver's own key-value pairs, in their order (`lib/custom-properties.ts`).
+  // Optional because a response cached before they existed carries none.
+  custom_properties?: CustomProperty[];
   uuid: string;
   name: string;
   email?: string | null;
@@ -104,6 +108,9 @@ export type PersonConnection =
   | { connect_account: string; connect_link?: never };
 
 export interface PersonFields {
+  // Replaces the list whole; omitted, a write leaves it.
+  custom_properties?: CustomProperty[];
+
   name: string;
   email?: string | null;
   phone?: string | null;
