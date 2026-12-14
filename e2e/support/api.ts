@@ -123,6 +123,7 @@ const CHECKIN_DETAILS: CheckinDetails = {
   date_of_birth: null,
   emergency_contacts: [],
   insurance_policies: [],
+  agency_memberships: [],
 };
 
 const NUMBERING: DiveNumberingSummary = {

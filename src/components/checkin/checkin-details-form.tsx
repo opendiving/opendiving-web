@@ -31,6 +31,7 @@ import {
 } from "@/lib/validations/checkin-details";
 import { USER_FIELD_SCHEMAS } from "@/lib/validations/user-fields";
 import {
+  AgencyMembershipsField,
   EmergencyContactsField,
   InsurancePoliciesField,
 } from "@/components/checkin/checkin-list-field";
@@ -76,6 +77,27 @@ export const CHECK_IN_GROUP_HEADINGS: Record<
     description:
       "Who a shop calls if something goes wrong, and how they know you. The first is called first.",
   },
+  agencies: {
+    title: "Agency Memberships",
+    description:
+      "Each training agency or federation you are a member of: its name as your card has it, your member number, and its website. Divers connected to you see these too.",
+  },
+};
+
+// The list members, each with its label and its row editor.
+const LIST_FIELDS = {
+  emergency_contacts: {
+    label: "Emergency contacts",
+    Field: EmergencyContactsField,
+  },
+  insurance_policies: {
+    label: "Insurance policies",
+    Field: InsurancePoliciesField,
+  },
+  agency_memberships: {
+    label: "Agency memberships",
+    Field: AgencyMembershipsField,
+  },
 };
 
 // How each scalar member is written on screen. They describe the diver, so the
@@ -117,11 +139,14 @@ export function CheckinMemberField({
   control: Control<CheckinDetailsFormValues>;
   hideLabel?: boolean;
 }) {
-  if (member === "emergency_contacts" || member === "insurance_policies") {
-    const label =
-      member === "emergency_contacts"
-        ? "Emergency contacts"
-        : "Insurance policies";
+  if (
+    member === "emergency_contacts" ||
+    member === "insurance_policies" ||
+    member === "agency_memberships"
+  ) {
+    const { label, Field } = LIST_FIELDS[member];
+    // One cast for three row types: the member decides which editor this is.
+    const ListEditor = Field as typeof AgencyMembershipsField;
     return (
       <FormField
         control={control}
@@ -136,23 +161,13 @@ export function CheckinMemberField({
                 row's message on the row. */}
             <FormControl
               render={
-                member === "emergency_contacts" ? (
-                  <EmergencyContactsField
-                    value={
-                      field.value as CheckinDetailsFormValues[typeof member]
-                    }
-                    onChange={field.onChange}
-                    errors={listFieldErrors(fieldState.error)}
-                  />
-                ) : (
-                  <InsurancePoliciesField
-                    value={
-                      field.value as CheckinDetailsFormValues[typeof member]
-                    }
-                    onChange={field.onChange}
-                    errors={listFieldErrors(fieldState.error)}
-                  />
-                )
+                <ListEditor
+                  value={
+                    field.value as CheckinDetailsFormValues["agency_memberships"]
+                  }
+                  onChange={field.onChange}
+                  errors={listFieldErrors(fieldState.error)}
+                />
               }
             />
           </FormItem>

@@ -314,7 +314,7 @@ describe("the date on this page", () => {
       await renderPage(projectOperated);
 
       expect(
-        screen.getByText(/Last updated: November 2026/),
+        screen.getByText(/Last updated: December 2026/),
       ).toBeInTheDocument();
       expect(
         screen.getByText(/effective as of November 2026/),

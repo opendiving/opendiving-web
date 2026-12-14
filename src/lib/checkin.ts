@@ -1,5 +1,6 @@
 import type { User } from "@/lib/api/auth";
 import type {
+  AgencyMembership,
   CheckinDetails,
   EmergencyContact,
   InsurancePolicy,
@@ -21,6 +22,7 @@ export interface CheckInDiver {
   date_of_birth?: string | null;
   emergency_contacts?: EmergencyContact[];
   insurance_policies?: InsurancePolicy[];
+  agency_memberships?: AgencyMembership[];
 }
 
 /** The signed-in diver's own sheet: the details, once the shared copy has them. */
