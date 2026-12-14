@@ -24,7 +24,14 @@ interface RankedSpecies extends NamedSpecies {
  * anything that isn't charismatic megafauna, not an error path.
  */
 export function speciesDisplayName(species: NamedSpecies): string {
-  return species.common_name ?? species.scientific_name;
+  if (species.common_name === null) return species.scientific_name;
+
+  // Only known animal nouns: stripping any final s corrupts bass and octopus.
+  return species.common_name
+    .replace(/\b(shark|eel|nudibranch|flathead|turtle|ray)s$/i, "$1")
+    .replace(/\boctopods$/i, (word) =>
+      word === "Octopods" ? "Octopus" : "octopus",
+    );
 }
 
 /**
