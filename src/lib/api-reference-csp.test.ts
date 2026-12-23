@@ -1,12 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { getThemeStyles } from "@scalar/themes";
+import { ScalarToasts } from "@scalar/use-toasts";
 import { describe, expect, it } from "vitest";
+import { createApp } from "vue";
 
 import { API_REFERENCE_STYLE_HASHES } from "./api-reference-csp";
-
-const require = createRequire(import.meta.url);
 
 function hashSource(css: string): string {
   return `'sha256-${createHash("sha256").update(css, "utf8").digest("base64")}'`;
@@ -23,13 +21,19 @@ describe("API_REFERENCE_STYLE_HASHES", () => {
     expect(API_REFERENCE_STYLE_HASHES).toContain(hashSource(css));
   });
 
-  it("allows the toast stylesheet @scalar/use-toasts appends", () => {
-    const source = readFileSync(require.resolve("@scalar/use-toasts"), "utf8");
-    const literal = source.match(/createTextNode\(("(?:[^"\\]|\\.)*")\)/)?.[1];
-    expect(literal).toBeDefined();
+  it("allows every stylesheet Scalar's toaster adds", () => {
+    const container = document.body.appendChild(document.createElement("div"));
+    const app = createApp(ScalarToasts);
+    app.mount(container);
+    const styles = [...document.querySelectorAll("style")];
+    app.unmount();
+    container.remove();
 
-    expect(API_REFERENCE_STYLE_HASHES).toContain(
-      hashSource(JSON.parse(literal!) as string),
-    );
+    expect(styles).not.toHaveLength(0);
+    for (const style of styles) {
+      expect(API_REFERENCE_STYLE_HASHES).toContain(
+        hashSource(style.textContent),
+      );
+    }
   });
 });
