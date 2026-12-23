@@ -16,6 +16,17 @@ function textBox(text: string) {
   return range.getBoundingClientRect();
 }
 
+// Where the text's first line sits: an empty inline-block rests its foot on the
+// baseline, where the text's own box reaches below it by a size-dependent depth.
+function baseline(text: string) {
+  const marker = document.createElement("span");
+  marker.style.display = "inline-block";
+  screen.getByText(text).prepend(marker);
+  const { bottom } = marker.getBoundingClientRect();
+  marker.remove();
+  return bottom;
+}
+
 const certification = (number: string): Certification => ({
   uuid: "cert-1",
   agency: "ssi",
@@ -26,14 +37,15 @@ const certification = (number: string): Certification => ({
   certified_on: "2024-10-27",
 });
 
-// The narrowest a card gets on /certifications: CERTIFICATION_CARD_GRID's 20rem.
+// The narrowest a card gets on /certifications from a 340px screen up:
+// CERTIFICATION_CARD_GRID's 20rem.
 describe("CertificationCard", () => {
   it.each([
     "DE24-222-137",
     "700342A730456089",
     "700342A73045608933",
     "700342A7304560893347",
-  ])("keeps the number %s clear of the date beside it", (number) => {
+  ])("sets the number %s beside the date, clear of it", (number) => {
     render(
       <ul style={{ width: "20rem" }}>
         <CertificationCard
@@ -52,5 +64,7 @@ describe("CertificationCard", () => {
     expect(value.right).toBeLessThanOrEqual(date.left);
     // Shrunk to fit, not broken over lines, up to SSI's twenty characters.
     expect(value.height).toBeLessThan(date.height * 1.5);
+    // On the date's line, whatever size it takes.
+    expect(baseline(number)).toBeCloseTo(baseline("Oct 27, 2024"), 0);
   });
 });
