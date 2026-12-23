@@ -43,8 +43,9 @@ export const CERTIFICATION_CARD_GRID =
 const FIGURE_COLUMNS = "auto-cols-[minmax(7.5rem,auto)]";
 
 // A longer number, as SSI's twenty-character ones, takes a smaller size so it
-// fits beside the date on the narrowest card, and past that breaks onto a
-// second line rather than running into the date.
+// fits beside the date on a 20rem card. Where it still does not - a phone too
+// narrow for 20rem, or a longer number yet - it breaks onto a second line
+// rather than running into the date.
 function numberSizeClass(number: string) {
   if (number.length > 18) return "text-[0.6875rem]";
   if (number.length > 16) return "text-xs";
@@ -129,9 +130,11 @@ export function CertificationCard({
     figures.push({
       label: "Number",
       value: (
+        // Inline, so a smaller number keeps the date's baseline: a block's
+        // lines are as short as its text, and it would sit above the date.
         <span
           className={cn(
-            "block whitespace-normal break-all",
+            "whitespace-normal break-all",
             numberSizeClass(certification.certification_number),
           )}
         >
