@@ -78,6 +78,15 @@
   scroll-margin-top: calc(var(--refs-viewport-offset) - var(--header-height));
 }
 
+/* Below `sm` the page's gutter is narrower than the 24px Scalar's sticky request bar
+   lets its fade reach into the section padding dropped above, and the rest would widen
+   the page. The fade stops at the gutter instead. */
+@media (width < 40rem) {
+  .od-api-reference .references-rendered .operation-request::before {
+    inset-inline: -0.625rem;
+  }
+}
+
 /* Scalar's own `lg`, where its sidebar appears: the settings menu's gap from it, and the
    sidebar's search row starting level with the first section's content. */
 @media (width >= 1000px) {
