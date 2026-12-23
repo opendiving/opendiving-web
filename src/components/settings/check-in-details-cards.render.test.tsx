@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   AboutYouCard,
+  AgencyMembershipsCard,
   CheckInDetailsCard,
   DiveInsuranceCard,
   EmergencyContactsCard,
@@ -88,6 +89,7 @@ const empty = (): CheckinDetails => ({
   date_of_birth: null,
   emergency_contacts: [],
   insurance_policies: [],
+  agency_memberships: [],
 });
 
 beforeEach(() => {
@@ -294,6 +296,63 @@ describe("DiveInsuranceCard", () => {
     await save();
 
     expect(await screen.findByText("Enter the provider")).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("AgencyMembershipsCard", () => {
+  it("adds a free-text membership, its bare website given a scheme, and sends that list alone", async () => {
+    withCopy(<AgencyMembershipsCard />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add a membership" }),
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Agency membership 1 of 1" }),
+      "Dive Club Nordsee",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Member number membership 1 of 1" }),
+      "NS-12",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Agency website membership 1 of 1" }),
+      "club.example",
+    );
+    await save();
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        agency_memberships: [
+          {
+            agency: "Dive Club Nordsee",
+            number: "NS-12",
+            website: "https://club.example",
+          },
+        ],
+      }),
+    );
+  });
+
+  it("refuses a website that is not a web address before any request", async () => {
+    withCopy(<AgencyMembershipsCard />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add a membership" }),
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Agency membership 1 of 1" }),
+      "PADI",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Agency website membership 1 of 1" }),
+      "ftp://padi.example",
+    );
+    await save();
+
+    expect(
+      await screen.findByText("Use a web address, e.g. padi.com"),
+    ).toBeInTheDocument();
     expect(update).not.toHaveBeenCalled();
   });
 });
