@@ -33,6 +33,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DialogSubmitButton } from "@/components/ui/dialog-submit-button";
+import { CustomPropertiesField } from "@/components/ui/custom-properties-field";
+import { customPropertiesUpdate } from "@/lib/custom-properties";
 import { LinksFormField } from "@/components/ui/links-field";
 import {
   TripPartsField,
@@ -78,6 +80,7 @@ export function TripDialog({
       people: [],
       links: [],
       notes: "",
+      custom_properties: [],
     },
   });
 
@@ -129,6 +132,7 @@ export function TripDialog({
       people: trip?.people ?? [],
       links: linksToForm(trip?.links),
       notes: trip?.notes ?? "",
+      custom_properties: trip?.custom_properties ?? [],
     });
   }, [open, trip, reset]);
 
@@ -141,6 +145,10 @@ export function TripDialog({
       const parts = normalizeTripParts(data.parts);
       // Sent on every save for the same reason: the API replaces the list.
       const people = data.people ?? [];
+      const custom_properties = customPropertiesUpdate(
+        trip?.custom_properties,
+        data.custom_properties,
+      );
       const links = linksFromForm(data.links ?? []);
 
       if (trip) {
@@ -152,6 +160,7 @@ export function TripDialog({
           people,
           links,
           notes: data.notes,
+          custom_properties,
         });
         onSaved({
           ...trip,
@@ -160,6 +169,7 @@ export function TripDialog({
           people,
           links,
           notes: data.notes,
+          custom_properties: custom_properties ?? trip.custom_properties,
         });
       } else {
         const created = await tripsAPI.createTrip({
@@ -168,6 +178,7 @@ export function TripDialog({
           people,
           links,
           notes: data.notes || undefined,
+          custom_properties,
         });
         onSaved(created);
       }
@@ -320,6 +331,8 @@ export function TripDialog({
                 </FormItem>
               )}
             />
+
+            <CustomPropertiesField />
 
             <FormApiError error={apiError} />
 

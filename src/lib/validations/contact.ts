@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { maxLength, optionalEmailField, phoneField } from "./fields";
+import { customPropertiesField } from "./custom-properties";
 import { notesField } from "./notes";
 import { requiredName } from "./name";
 import { coordinateField, isSet } from "./coordinates";
@@ -57,6 +58,7 @@ export const contactSchema = z
     latitude: coordinateField(90, "Latitude", "27.8506"),
     longitude: coordinateField(180, "Longitude", "34.3136"),
     notes: notesField(),
+    custom_properties: customPropertiesField(),
     // Never typed: a listing's pick brings one, and the diver can remove it.
     external_ids: z.array(
       z.object({ registry: z.string(), identifier: z.string() }),
