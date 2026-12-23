@@ -8,6 +8,35 @@ import {
 } from "./species";
 
 describe("speciesDisplayName", () => {
+  it.each([
+    ["Hammerhead sharks", "Hammerhead shark"],
+    ["Requiem sharks", "Requiem shark"],
+    ["Moray eels", "Moray eel"],
+    ["Nudibranchs", "Nudibranch"],
+    ["Octopods", "Octopus"],
+    ["Flatheads", "Flathead"],
+    ["Sea turtles", "Sea turtle"],
+    ["Manta rays", "Manta ray"],
+    ["Humphead wrasse", "Humphead wrasse"],
+    ["Sea bass", "Sea bass"],
+    ["Octopus", "Octopus"],
+    ["Scorpionfish", "Scorpionfish"],
+    ["Moray eel family", "Moray eel family"],
+  ])("displays %s as %s", (common_name, expected) => {
+    expect(speciesDisplayName({ scientific_name: "Taxon", common_name })).toBe(
+      expected,
+    );
+  });
+
+  it("keeps scientific names ending in s intact", () => {
+    expect(
+      speciesDisplayName({
+        scientific_name: "Triaenodon obesus",
+        common_name: null,
+      }),
+    ).toBe("Triaenodon obesus");
+  });
+
   it("prefers the common name", () => {
     expect(
       speciesDisplayName({
