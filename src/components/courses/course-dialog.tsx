@@ -37,6 +37,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DialogSubmitButton } from "@/components/ui/dialog-submit-button";
+import { CustomPropertiesField } from "@/components/ui/custom-properties-field";
+import { customPropertiesUpdate } from "@/lib/custom-properties";
 import { LinksFormField } from "@/components/ui/links-field";
 import { useEffectOnChange } from "@/hooks/useEffectOnChange";
 import { PeopleMultiSelect } from "@/components/people/people-multi-select";
@@ -91,6 +93,7 @@ export function CourseDialog({
       people: [],
       links: [],
       notes: "",
+      custom_properties: [],
     },
   });
 
@@ -121,6 +124,7 @@ export function CourseDialog({
       people: others,
       links: linksToForm(course?.links),
       notes: course?.notes ?? "",
+      custom_properties: course?.custom_properties ?? [],
     });
     // Same deliberate reset-on-open pattern as `certification-dialog.tsx`;
     // clearing a stale value when the dialog reopens is exactly the "sync to a
@@ -177,6 +181,10 @@ export function CourseDialog({
         people: joinCourseInstructor(data.instructor_uuid, data.people ?? []),
         links: linksFromForm(data.links ?? []),
         notes: data.notes || "",
+        custom_properties: customPropertiesUpdate(
+          course?.custom_properties,
+          data.custom_properties,
+        ),
       };
 
       if (course) {
@@ -319,6 +327,8 @@ export function CourseDialog({
                 </FormItem>
               )}
             />
+
+            <CustomPropertiesField />
 
             <FormApiError error={apiError} />
 
