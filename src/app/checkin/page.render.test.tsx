@@ -174,6 +174,7 @@ beforeEach(() => {
       { name: "Alex Reef", phone: null, relationship: null },
     ],
     insurance_policies: [],
+    agency_memberships: [],
   });
 });
 

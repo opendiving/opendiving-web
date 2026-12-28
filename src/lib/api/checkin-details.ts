@@ -15,6 +15,16 @@ export interface InsurancePolicy {
 }
 
 /**
+ * One membership of a training agency or federation. `agency` is free text, as the
+ * diver's card names it; `website` an absolute http or https address.
+ */
+export interface AgencyMembership {
+  agency: string;
+  number: string | null;
+  website: string | null;
+}
+
+/**
  * What a dive shop's desk asks a diver for, held once per account.
  *
  * `email` is the address the diver gives out, which is not the one they sign in with:
@@ -29,6 +39,7 @@ export interface CheckinDetails {
   date_of_birth: string | null;
   emergency_contacts: EmergencyContact[];
   insurance_policies: InsurancePolicy[];
+  agency_memberships: AgencyMembership[];
 }
 
 /**
@@ -44,12 +55,15 @@ export interface CheckinDetailsUpdate {
   date_of_birth?: string | null;
   emergency_contacts?: EmergencyContact[];
   insurance_policies?: InsurancePolicy[];
+  agency_memberships?: AgencyMembership[];
 }
 
 /** The most emergency contacts the API stores; it refuses a longer list. */
 export const MAX_EMERGENCY_CONTACTS = 5;
 /** The most insurance policies the API stores; it refuses a longer list. */
 export const MAX_INSURANCE_POLICIES = 5;
+/** The most agency memberships the API stores; it refuses a longer list. */
+export const MAX_AGENCY_MEMBERSHIPS = 10;
 
 /** The details of a diver who has filled none of them in. */
 export const EMPTY_CHECKIN_DETAILS: CheckinDetails = {
@@ -58,6 +72,7 @@ export const EMPTY_CHECKIN_DETAILS: CheckinDetails = {
   date_of_birth: null,
   emergency_contacts: [],
   insurance_policies: [],
+  agency_memberships: [],
 };
 
 /**

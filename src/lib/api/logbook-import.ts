@@ -1,4 +1,5 @@
 import type {
+  AgencyMembership,
   CheckinDetailsUpdate,
   EmergencyContact,
   InsurancePolicy,
@@ -427,6 +428,11 @@ export type ImportCheckInDetail =
       detail: "insurance_policies";
       account: InsurancePolicy[];
       proposed: InsurancePolicy[];
+    }
+  | {
+      detail: "agency_memberships";
+      account: AgencyMembership[];
+      proposed: AgencyMembership[];
     };
 
 export type ImportCheckInDetailKey = ImportCheckInDetail["detail"];

@@ -28,10 +28,48 @@ const policy = (provider: string, over = {}) => ({
   ...over,
 });
 
+const membership = (agency: string, over = {}) => ({
+  agency,
+  number: "",
+  website: "",
+  ...over,
+});
+
 describe("checkinDetailsSchema", () => {
   const about = checkinDetailsSchema(CHECKIN_GROUPS.about);
   const contacts = checkinDetailsSchema(CHECKIN_GROUPS.emergency);
   const policies = checkinDetailsSchema(CHECKIN_GROUPS.insurance);
+
+  it("refuses a membership without an agency, or with a website the API would refuse, naming the row", () => {
+    const memberships = checkinDetailsSchema(CHECKIN_GROUPS.agencies);
+    const issues = (rows: ReturnType<typeof membership>[]) =>
+      memberships
+        .safeParse(values({ agency_memberships: rows }))
+        .error?.issues.map(({ path }) => path) ?? [];
+
+    expect(
+      issues([
+        membership("PADI", { website: "padi.com" }),
+        membership("CMAS", { website: " https://www.cmas.org/ " }),
+        membership("Club"),
+      ]),
+    ).toEqual([]);
+    expect(issues([membership("  ", { number: "7" })])).toEqual([
+      ["agency_memberships", 0, "agency"],
+    ]);
+    for (const website of [
+      "ftp://padi.com",
+      "https://pa di.com",
+      `https://${"a".repeat(512)}.com`,
+    ]) {
+      expect(issues([membership("PADI", { website })])).toEqual([
+        ["agency_memberships", 0, "website"],
+      ]);
+    }
+    expect(
+      issues(Array.from({ length: 11 }, (_, i) => membership(`A${i}`))),
+    ).toEqual([["agency_memberships"]]);
+  });
 
   it("judges only the members the form is showing", () => {
     // A dialog about insurance must not fail on a stored value it never showed.
@@ -137,6 +175,26 @@ describe("checkinDetailsPatch", () => {
     });
   });
 
+  it("sends a membership trimmed, a blank member null and a bare website given https://", () => {
+    expect(
+      checkinDetailsPatch(
+        CHECKIN_GROUPS.agencies,
+        values({
+          phone: "0123",
+          agency_memberships: [
+            membership(" SSI ", { number: " ", website: " divessi.com " }),
+            membership("Club"),
+          ],
+        }),
+      ),
+    ).toEqual({
+      agency_memberships: [
+        { agency: "SSI", number: null, website: "https://divessi.com" },
+        { agency: "Club", number: null, website: null },
+      ],
+    });
+  });
+
   it("keeps a list in the order the form holds it", () => {
     expect(
       checkinDetailsPatch(
@@ -156,6 +214,7 @@ describe("checkinFormValues", () => {
         date_of_birth: null,
         emergency_contacts: [{ name: "Alex", phone: null, relationship: null }],
         insurance_policies: [],
+        agency_memberships: [],
       }),
     ).toEqual(values({ phone: "0123", emergency_contacts: [contact("Alex")] }));
   });

@@ -72,7 +72,7 @@ export default async function PrivacyPage() {
         <h1 className="text-3xl font-bold text-foreground mb-2">
           Privacy Policy
         </h1>
-        <p className="text-muted-foreground">Last updated: November 2026</p>
+        <p className="text-muted-foreground">Last updated: December 2026</p>
       </div>
 
       <Card>
@@ -333,8 +333,12 @@ export default async function PrivacyPage() {
                   contacts, meaning other people&rsquo;s names, phone numbers
                   and relationships to you, which you enter; and your dive
                   insurance policies &mdash; for each, the provider, the policy
-                  number and when it expires. A check-in link you make shows
-                  them to whoever holds it, as section 4.9 describes
+                  number and when it expires; and the training agencies and
+                  federations you are a member of &mdash; for each, the
+                  agency&rsquo;s name, your member number and its website. A
+                  check-in link you make shows them to whoever holds it, as
+                  section 4.9 describes, and a diver connected to you sees your
+                  agency memberships, as section 4.10 says
                 </li>
                 <li>
                   <strong>Dive Logs:</strong> Dive location, depth, duration,
@@ -824,13 +828,13 @@ export default async function PrivacyPage() {
                   people, tags and check-in details, show them back to you,
                   answer a tool you gave an API key as it would answer you,
                   within what that key allows, and an app you connected, within
-                  what you approved, show you the current username and picture
-                  of an account a person of yours is connected to, show an
-                  account that has you in its people your name, username and
-                  picture, show your check-in page to whoever holds a check-in
-                  link you made, and show your name and picture to whoever opens
-                  your connect link, and your username too where they are signed
-                  in
+                  what you approved, show you the current username, picture and
+                  agency memberships of an account a person of yours is
+                  connected to, show an account that has you in its people your
+                  name, username and picture, show your check-in page to whoever
+                  holds a check-in link you made, and show your name and picture
+                  to whoever opens your connect link, and your username too
+                  where they are signed in
                 </li>
                 <li>
                   <strong>Account Management:</strong> Sign you in, keep you
@@ -959,16 +963,17 @@ export default async function PrivacyPage() {
                 for a day, and section 4.9 says exactly what that shows; your
                 connect link shows your name and picture &mdash; and nothing you
                 entered &mdash; to whoever opens it, until you reset or remove
-                it, and a diver connected to you sees your username and picture,
-                as section 4.10 says; an API key you make lets whatever holds it
-                read your account as you &mdash; and change it, if you let it
-                &mdash; until it expires or you revoke it, as section 4.11 says;
-                where this copy lets apps connect, an app you connect reads your
-                account as you &mdash; and changes it, if you let it &mdash;
-                until the connection ends, and what it reads goes to the app, as
-                section 4.13 says; {!commonsPrimary && "and "}a photo a tool or
-                an app of yours proposes for a species is shown, with your name
-                and its note, to whoever runs this copy, as section 4.12 says
+                it, and a diver connected to you sees your username, picture and
+                agency memberships, as section 4.10 says; an API key you make
+                lets whatever holds it read your account as you &mdash; and
+                change it, if you let it &mdash; until it expires or you revoke
+                it, as section 4.11 says; where this copy lets apps connect, an
+                app you connect reads your account as you &mdash; and changes
+                it, if you let it &mdash; until the connection ends, and what it
+                reads goes to the app, as section 4.13 says;{" "}
+                {!commonsPrimary && "and "}a photo a tool or an app of yours
+                proposes for a species is shown, with your name and its note, to
+                whoever runs this copy, as section 4.12 says
                 {commonsPrimary && (
                   <>
                     ; a dive site or a change you propose is read by whoever
@@ -991,7 +996,7 @@ export default async function PrivacyPage() {
                   : "What you enter stays in your account unless a tool or an app of yours proposes a photo for a species. There are no groups, no comments and no shared logs,"}{" "}
                 and a person you record is your own note about them, which a
                 connection to their account adds only that account&rsquo;s
-                username and picture to.{" "}
+                username, picture and agency memberships to.{" "}
                 {commonsPrimary ? (
                   <>
                     Another diver with an account on this same copy sees no
@@ -1007,11 +1012,11 @@ export default async function PrivacyPage() {
                 )}{" "}
                 What does cross between accounts is a connection, and it runs
                 both ways: a person of yours connected to an account shows you
-                that account&rsquo;s current username and picture, and shows
-                that account your name, username and picture; and an account
-                that connects a person to you is shown to you the same way. Your
-                own export carries the identifier of each account a person of
-                yours is connected to.
+                that account&rsquo;s current username and picture and its agency
+                memberships, and shows that account your name, username and
+                picture; and an account that connects a person to you is shown
+                to you the same way. Your own export carries the identifier of
+                each account a person of yours is connected to.
               </p>
               <p className="text-foreground mb-4">
                 There are {commonsPrimary ? "six" : "four"} exceptions. The
@@ -1024,13 +1029,13 @@ export default async function PrivacyPage() {
                 another diver included, until it expires or you revoke it.
                 Section 4.9 sets out what that shows. The third runs both ways:
                 a person connected to an account here shows its diver that
-                account&rsquo;s current username and picture, and shows the
-                account the diver&rsquo;s name, username and picture, under its
-                Added you. Section 4.10 sets out what that discloses. The fourth
-                is about what you entered, and only a tool or an app of yours
-                can make it: a photo it proposes for a species is shown to
-                whoever runs this copy, with your name and its note. Section
-                4.12 sets out what that shows.
+                account&rsquo;s current username and picture and its agency
+                memberships, and shows the account the diver&rsquo;s name,
+                username and picture, under its Added you. Section 4.10 sets out
+                what that discloses. The fourth is about what you entered, and
+                only a tool or an app of yours can make it: a photo it proposes
+                for a species is shown to whoever runs this copy, with your name
+                and its note. Section 4.12 sets out what that shows.
                 {commonsPrimary && (
                   <>
                     {" "}
@@ -1510,22 +1515,22 @@ export default async function PrivacyPage() {
                 the software where something about one person is shown to
                 another,{" "}
                 {commonsPrimary
-                  ? "one of the three that show what you entered"
-                  : "one of the two that show what you entered"}
+                  ? "one of the four that show what you entered"
+                  : "one of the three that show what you entered"}
                 , and this section is the whole of it.
               </p>
               <p className="text-foreground mb-4">
                 <strong>What a link shows:</strong> your check-in page as it
                 prints &mdash; your name and your portrait if you have one, your
                 date of birth and phone number, the email address you entered
-                for check-in, your insurance policies, your emergency contacts,
-                your dive count, deepest dive and last dive, and each
-                certification with its number, dates, instructor and dive
-                center, beside the front of the card where you stored a picture
-                of it. Never the back of a card, and never the address you sign
-                in with; a card kept as a PDF is named as one rather than shown;
-                and neither your profile picture nor anything else this copy
-                holds about you is shown at all.
+                for check-in, your insurance policies, your agency memberships,
+                your emergency contacts, your dive count, deepest dive and last
+                dive, and each certification with its number, dates, instructor
+                and dive center, beside the front of the card where you stored a
+                picture of it. Never the back of a card, and never the address
+                you sign in with; a card kept as a PDF is named as one rather
+                than shown; and neither your profile picture nor anything else
+                this copy holds about you is shown at all.
               </p>
               <p className="text-foreground mb-4">
                 <strong>Who can open it:</strong> anyone who has the link, with
@@ -1561,8 +1566,8 @@ export default async function PrivacyPage() {
               <p className="text-foreground mb-4">
                 A person you record &mdash; a buddy, an instructor &mdash; may
                 have an account on this same copy, and the two can be connected,
-                so that the account&rsquo;s current username and picture show
-                beside the name you gave them.{" "}
+                so that the account&rsquo;s current username and picture, and
+                its agency memberships, show beside the name you gave them.{" "}
                 {commonsPrimary
                   ? "This is the third of the six places"
                   : "This is the third of the four places"}{" "}
@@ -1586,8 +1591,10 @@ export default async function PrivacyPage() {
                 <strong>What you are shown:</strong> where you open a connect
                 link, its owner&rsquo;s name and picture, and, signed in, their
                 username; once a person is connected, the account&rsquo;s
-                current username and picture, kept current if either changes.
-                Nothing else of theirs, and nothing they have logged.{" "}
+                current username and picture, kept current if either changes,
+                and the agency memberships it has entered in its check-in
+                details as they stand each time you open the person. Nothing
+                else of theirs, and nothing they have logged.{" "}
                 <strong>What the account is shown:</strong> your name, username
                 and picture, under its <em>Added you</em>, until it adds you
                 back. That is how it is told: no message is sent.{" "}
@@ -1637,11 +1644,11 @@ export default async function PrivacyPage() {
               <p className="text-foreground mb-4">
                 Deleting the person ends the connection at once. When a
                 connected account asks to be deleted, its picture stops being
-                shown and its connect link stops working at once, and it leaves
-                every <em>Added you</em>; its username still shows through its
-                grace period, and once the account is erased every person
-                connected to it is simply not connected &mdash; the record you
-                kept of them stays yours.
+                shown and its connect link stops working at once, as do its
+                agency memberships, and it leaves every <em>Added you</em>; its
+                username still shows through its grace period, and once the
+                account is erased every person connected to it is simply not
+                connected &mdash; the record you kept of them stays yours.
               </p>
 
               {/* Unconditional as well: every account on every copy can make a

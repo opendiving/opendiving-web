@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useResource } from "@/hooks/useResource";
 import { useDeleteResource } from "@/hooks/useDeleteResource";
 import { useReturnTo } from "@/hooks/useReturnTo";
+import type { AgencyMembership } from "@/lib/api/checkin-details";
 import { peopleAPI, type Person } from "@/lib/api/people";
+import { formatLinkAddress } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { RecentDivesCard } from "@/components/dives/recent-dives-card";
 import { PersonDialog } from "@/components/people/person-dialog";
@@ -32,7 +34,16 @@ import {
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { LinkList } from "@/components/ui/link-list";
 import { PageSpinner } from "@/components/ui/page-spinner";
-import { Edit, FileText, Globe, Mail, Phone, Unlink, User } from "lucide-react";
+import {
+  BadgeCheck,
+  Edit,
+  FileText,
+  Globe,
+  Mail,
+  Phone,
+  Unlink,
+  User,
+} from "lucide-react";
 
 // An icon set in the subtitle's line, at its text's size, before the value it
 // marks; the link never breaks between them. A step lower than a site's facts
@@ -40,6 +51,35 @@ import { Edit, FileText, Globe, Mail, Phone, Unlink, User } from "lucide-react";
 // envelope reads as sitting above the line.
 const SUBTITLE_LINK = "whitespace-nowrap hover:underline";
 const SUBTITLE_ICON = "mr-1 inline-block size-[1em] align-[-0.2em]";
+
+// The agency memberships of the account a person is connected to, read afresh each
+// time - the API caches none, and a cut tie or a deleted account stops them at once.
+// Keyed by the person it was read for, so a disconnect or another person never
+// shows a previous read.
+function useConnectedAgencyMemberships(
+  person: Person | null,
+): AgencyMembership[] {
+  const key = person?.username ? person.uuid : null;
+  const [read, setRead] = useState<{
+    key: string;
+    rows: AgencyMembership[];
+  } | null>(null);
+
+  useEffect(() => {
+    if (!key) return;
+    let active = true;
+    peopleAPI.getPersonAgencyMemberships(key).then(
+      (rows) => active && setRead({ key, rows }),
+      // A side card: on a failed read the page shows the person without it.
+      (error) => console.error("Failed to load agency memberships:", error),
+    );
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  return key && read?.key === key ? read.rows : [];
+}
 
 // One person: what the diver keeps about them, and every dive that names them.
 // The dives are the list's `person_uuid` filter, the same rows the People page's
@@ -63,6 +103,7 @@ export function PersonDetailPageContent() {
     redirectTo: "/people",
   });
   useDocumentTitle(person?.name, "People");
+  const memberships = useConnectedAgencyMemberships(person);
 
   const del = useDeleteResource(peopleAPI.deletePerson, {
     // A plain confirm, as on the People page: nothing that names a person is
@@ -240,8 +281,43 @@ export function PersonDetailPageContent() {
           />
         </div>
 
-        {(person.notes || links.length > 0) && (
+        {(person.notes || links.length > 0 || memberships.length > 0) && (
           <div className="space-y-6 max-sm:space-y-2.5">
+            {memberships.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle as="h2" className="flex items-center gap-2">
+                    <BadgeCheck className="h-5 w-5" />
+                    Agency Memberships
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {/* By position: the account's own order, duplicates and all. */}
+                  <ul className="space-y-3">
+                    {memberships.map((membership, index) => (
+                      <li key={index} className="min-w-0 text-sm">
+                        <p className="font-medium">{membership.agency}</p>
+                        {membership.number && (
+                          <p className="text-muted-foreground">
+                            Member number {membership.number}
+                          </p>
+                        )}
+                        {membership.website && (
+                          <a
+                            href={membership.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block truncate hover:underline"
+                          >
+                            {formatLinkAddress(membership.website)}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
             {links.length > 0 && (
               <Card>
                 <CardHeader>

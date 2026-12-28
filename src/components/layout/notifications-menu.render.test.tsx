@@ -188,6 +188,7 @@ beforeEach(() => {
     date_of_birth: null,
     emergency_contacts: [],
     insurance_policies: [],
+    agency_memberships: [],
   };
   vi.mocked(checkinDetailsAPI.getCheckinDetails).mockImplementation(async () =>
     structuredClone(server),

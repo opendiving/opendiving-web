@@ -44,6 +44,10 @@ const SUMMARY: SharedCheckIn = {
       { name: "Alex Reef", phone: "+44 7700 900111", relationship: null },
       { name: "Robin Reef", phone: "+44 7700 900222", relationship: "Parent" },
     ],
+    agency_memberships: [
+      { agency: "CMAS", number: "M-7", website: "https://www.cmas.org/" },
+      { agency: "Local Club", number: null, website: null },
+    ],
   },
   diving: { total_dives: 310, max_depth: 39.6, last_dive_on: "2026-08-14" },
   certifications: [
@@ -93,14 +97,25 @@ describe("SharedCheckInPage", () => {
     expect(screen.getByText("Blue Ocean")).toBeInTheDocument();
     expect(screen.getByText("Alex Diver")).toBeInTheDocument();
     expect(screen.getByText(/This link stops working on/)).toBeInTheDocument();
-    // The email the diver gives out, and every policy and contact in their order.
+    // The email the diver gives out, and every policy, contact and membership in
+    // their order.
     expect(screen.getByText("desk@example.org")).toBeInTheDocument();
     const text = container.textContent ?? "";
-    const order = ["DAN Europe", "DiveAssure", "Alex Reef", "Robin Reef"].map(
-      (value) => text.indexOf(value),
-    );
+    const order = [
+      "DAN Europe",
+      "DiveAssure",
+      "Alex Reef",
+      "Robin Reef",
+      "CMAS",
+      "Local Club",
+    ].map((value) => text.indexOf(value));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+
+    expect(screen.getByRole("link", { name: "www.cmas.org" })).toHaveAttribute(
+      "href",
+      "https://www.cmas.org/",
+    );
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),

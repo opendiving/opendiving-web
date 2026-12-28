@@ -314,7 +314,7 @@ describe.each([
       /the email address you entered\s+for check-in/,
     );
     expect(shows).toHaveTextContent(
-      /your insurance policies, your emergency contacts/,
+      /your insurance policies, your agency memberships,\s+your emergency contacts/,
     );
   });
 
@@ -345,6 +345,7 @@ describe.each([
     }
     const text = section.join(" ");
     expect(text).toMatch(/current\s+username and picture/);
+    expect(text).toMatch(/the agency memberships it has entered/);
     expect(text).toMatch(
       /What the account is shown:\s*your name, username\s+and picture/,
     );
@@ -1527,7 +1528,7 @@ describe("the date on this page", () => {
       await renderPage({ google: false, projectOperated });
 
       expect(
-        screen.getByText(/Last updated: November 2026/),
+        screen.getByText(/Last updated: December 2026/),
       ).toBeInTheDocument();
     },
   );
@@ -1647,7 +1648,7 @@ describe("proposing for OpenDiving Commons", () => {
     "There are four exceptions",
     "The exceptions are ones you make yourself",
     "one of the four places in the software where something about one person is shown to another",
-    "one of the two that show what you entered",
+    "one of the three that show what you entered",
     "This is the third of the four places in the software where something about one person is shown to another",
     "nothing you log is public or shared, so there is nothing to switch off",
     "The one message here is the note a tool or an app of yours adds to a photo proposal",

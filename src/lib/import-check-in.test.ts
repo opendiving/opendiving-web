@@ -34,6 +34,11 @@ const details: ImportCheckInDetail[] = [
       { provider: "Aqua", number: null, expires_on: null },
     ],
   },
+  {
+    detail: "agency_memberships",
+    account: [{ agency: "PADI", number: "1", website: "https://padi.com" }],
+    proposed: [{ agency: "CMAS", number: null, website: null }],
+  },
 ];
 
 describe("checkInProposalValues", () => {
@@ -51,6 +56,7 @@ describe("checkInProposalValues", () => {
         { provider: "DAN", number: "P-1", expires_on: "2027-03-01" },
         { provider: "Aqua", number: "", expires_on: "" },
       ],
+      agency_memberships: [{ agency: "CMAS", number: "", website: "" }],
     });
   });
 });
@@ -60,6 +66,9 @@ describe("checkInAccountSummary", () => {
     expect(checkInAccountSummary(details[1])).toBe("+44 1");
     expect(checkInAccountSummary(details[4])).toBe(
       `DAN · P-1 · expires ${formatDateOnly("2027-03-01")}`,
+    );
+    expect(checkInAccountSummary(details[5])).toBe(
+      "PADI · 1 · https://padi.com",
     );
     expect(
       checkInAccountSummary({
@@ -96,6 +105,7 @@ describe("checkInSubmission", () => {
       ],
       // `[]`, never `null`: the API refuses a list sent as null.
       insurance_policies: [],
+      agency_memberships: [{ agency: "CMAS", number: null, website: null }],
     });
   });
 
@@ -109,6 +119,7 @@ describe("checkInSubmission", () => {
       "email",
       "date_of_birth",
       "emergency_contacts",
+      "agency_memberships",
     ]);
   });
 

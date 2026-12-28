@@ -40,6 +40,7 @@ import {
 } from "@/lib/checkin";
 import { formatDateOnly, formatDateTime } from "@/lib/date-time";
 import { todayIsoDate } from "@/lib/date-time";
+import { formatLinkAddress } from "@/lib/links";
 import { formatDepth, type UnitSelection } from "@/lib/units";
 import { shrinkPicture } from "@/lib/shrink-picture";
 import { cn } from "@/lib/utils";
@@ -250,7 +251,13 @@ export function CheckInPageFrame({
   // One at a time, and named for the section it sits in: each control opens exactly
   // the group it is beside.
   const [editing, setEditing] = useState<
-    "about" | "insurance" | "emergency" | "diving" | "certification" | null
+    | "about"
+    | "insurance"
+    | "emergency"
+    | "agencies"
+    | "diving"
+    | "certification"
+    | null
   >(null);
   const [editingCertification, setEditingCertification] =
     useState<Certification | null>(null);
@@ -292,7 +299,8 @@ export function CheckInPageFrame({
   // server-side, and the print date below has no hydration to disagree with.
   const contacts = diver.emergency_contacts ?? [];
   const policies = diver.insurance_policies ?? [];
-  // The three sections the check-in details fill. While those are on their way, each
+  const memberships = diver.agency_memberships ?? [];
+  // The sections the check-in details fill. While those are on their way, each
   // holds its shape on screen and on paper; when they failed, none of them claims to
   // be empty. Neither offers an edit: a dialog seeded from a copy that never arrived
   // would save its group empty.
@@ -300,6 +308,7 @@ export function CheckInPageFrame({
   const detailsReady = details === undefined;
   const hasEmergencyContact = detailsPending || contacts.length > 0;
   const hasInsurance = detailsPending || policies.length > 0;
+  const hasMemberships = detailsPending || memberships.length > 0;
   const hasAboutYou =
     detailsPending || !!diver.date_of_birth || !!diver.phone || !!diver.email;
   const diving = link ? link.diving : (corrected ?? logged);
@@ -675,6 +684,56 @@ export function CheckInPageFrame({
                   detailsEmptyNote()
                 )}
               </Section>
+
+              <Section
+                title="Agency Memberships"
+                busy={detailsPending}
+                className={cn(!hasMemberships && offSheet)}
+                action={
+                  detailsReady &&
+                  editControl("Edit your agency memberships", () =>
+                    setEditing("agencies"),
+                  )
+                }
+              >
+                {detailsPending ? (
+                  <DetailList>
+                    <Detail label="Agency" pending />
+                    <Detail label="Member number" pending />
+                  </DetailList>
+                ) : hasMemberships ? (
+                  <div className="space-y-3">
+                    {memberships.map((membership, index) => (
+                      <div key={index} className={KEEP_TOGETHER}>
+                        <DetailList>
+                          <Detail label="Agency" value={membership.agency} />
+                          <Detail
+                            label="Member number"
+                            value={membership.number}
+                          />
+                          <Detail
+                            label="Website"
+                            value={
+                              membership.website && (
+                                <a
+                                  href={membership.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="break-all hover:underline"
+                                >
+                                  {formatLinkAddress(membership.website)}
+                                </a>
+                              )
+                            }
+                          />
+                        </DetailList>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  detailsEmptyNote()
+                )}
+              </Section>
             </div>
 
             {/* Last, and across the full width: a diver holds any number of cards, and
@@ -794,6 +853,11 @@ export function CheckInPageFrame({
               open={editing === "emergency"}
               onOpenChange={(open) => setEditing(open ? "emergency" : null)}
               group="emergency"
+            />
+            <CheckinDetailsDialog
+              open={editing === "agencies"}
+              onOpenChange={(open) => setEditing(open ? "agencies" : null)}
+              group="agencies"
             />
             <DivingFiguresDialog
               open={editing === "diving"}
@@ -1038,7 +1102,7 @@ function Detail({
   pending = false,
 }: {
   label: string;
-  value?: string | null;
+  value?: ReactNode;
   pending?: boolean;
 }) {
   if (!value && !pending) return null;

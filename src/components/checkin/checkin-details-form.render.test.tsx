@@ -27,6 +27,7 @@ const checkin = vi.hoisted(() => ({
     date_of_birth: null,
     emergency_contacts: [],
     insurance_policies: [],
+    agency_memberships: [],
   } as CheckinDetails,
   loadFailed: false,
   reload: vi.fn(),

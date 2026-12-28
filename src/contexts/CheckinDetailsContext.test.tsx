@@ -34,6 +34,7 @@ const object = (email: string | null): CheckinDetails => ({
   date_of_birth: null,
   emergency_contacts: [],
   insurance_policies: [],
+  agency_memberships: [],
 });
 
 // What the consumer last rendered with, handed out after the render rather than during it.
